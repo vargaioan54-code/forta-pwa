@@ -41,6 +41,29 @@
     input, textarea, select { font-size: 16px; }
   </style>
   <script>
+    // Shim pentru GitHub Pages sub-path: Expo Router crede că e la root,
+    // dar URL-ul real are prefixul /forta-pwa. Patchăm history.pushState/
+    // replaceState să adauge prefixul când Expo scrie URL-uri absolute.
+    (function () {
+      var BASE = '/forta-pwa';
+      function fix(u) {
+        if (typeof u === 'string' && u.charAt(0) === '/' && u.indexOf(BASE + '/') !== 0 && u !== BASE) {
+          return BASE + u;
+        }
+        return u;
+      }
+      var _ps = history.pushState, _rs = history.replaceState;
+      history.pushState = function (s, t, u) { return _ps.call(this, s, t, fix(u)); };
+      history.replaceState = function (s, t, u) { return _rs.call(this, s, t, fix(u)); };
+      // Restaurează calea profundă salvată de 404.html (dacă utilizatorul a dat refresh pe /antrenament etc.).
+      try {
+        var deep = sessionStorage.getItem('__forta_redirect__');
+        if (deep) {
+          sessionStorage.removeItem('__forta_redirect__');
+          _rs.call(history, history.state, '', BASE + deep);
+        }
+      } catch (_) {}
+    })();
     if ('serviceWorker' in navigator) {
       var sePregăteşteReload = false;
       navigator.serviceWorker.addEventListener('message', function (ev) {

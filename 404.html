@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>FORȚĂ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0;height:100%;background:#101113;color:#eee;font-family:system-ui}</style>
+<script>
+  // GitHub Pages SPA fallback: păstrează calea profundă în sessionStorage
+  // şi redirectează la root; index.html o aplică înapoi via history.
+  (function () {
+    var BASE = '/forta-pwa';
+    var p = location.pathname;
+    var rest = p.indexOf(BASE) === 0 ? p.slice(BASE.length) : p;
+    if (rest && rest !== '/') {
+      try { sessionStorage.setItem('__forta_redirect__', rest + location.search + location.hash); } catch (_) {}
+    }
+    location.replace(BASE + '/');
+  })();
+</script>
+</head>
+<body></body>
+</html>
