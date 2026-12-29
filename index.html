@@ -340,8 +340,8 @@
         padding: 24px 12px;
         font-size: 13px;
       }
-      /* Al 5-lea tab (Notițe) injectat în tab bar. */
-      [data-forta-notite] {
+      /* === TAB EXTRA INJECTAT ================================= */
+      [data-forta-extra] {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -358,8 +358,195 @@
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
       }
-      [data-forta-notite]:active { opacity: 0.6; }
-      [data-forta-notite] .ic { font-size: 18px; line-height: 1; }
+      [data-forta-extra]:active { opacity: 0.6; }
+      [data-forta-extra] .ic { font-size: 20px; line-height: 1; letter-spacing: 0; }
+      /* === DESIGN SYSTEM UNITAR PENTRU MODAL-URI EXTRA =========== */
+      .fx-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        z-index: 15000;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: opacity 0.25s;
+        padding: 14px;
+        padding-top: calc(env(safe-area-inset-top) + 20px);
+        padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+      }
+      .fx-overlay.show { opacity: 1; }
+      .fx-modal {
+        background: #1a1c20;
+        border: 1px solid rgba(198, 255, 44, 0.25);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 460px;
+        max-height: 100%;
+        display: flex; flex-direction: column;
+        font-family: system-ui, -apple-system, sans-serif;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+      }
+      .fx-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 18px 12px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .fx-titlu {
+        color: #c6ff2c;
+        font-weight: 700;
+        font-size: 17px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .fx-close {
+        background: rgba(255, 255, 255, 0.08);
+        color: white; border: none;
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        font-size: 20px; cursor: pointer; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .fx-body {
+        padding: 16px 18px;
+        overflow-y: auto;
+        flex: 1; min-height: 0;
+        color: white;
+      }
+      .fx-footer {
+        padding: 12px 18px 16px 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex; gap: 10px;
+      }
+      .fx-btn {
+        background: linear-gradient(135deg, #c6ff2c, #a3d920);
+        color: #101113;
+        border: none; padding: 11px 16px;
+        border-radius: 12px; font-weight: 700; font-size: 14px;
+        cursor: pointer; font-family: inherit;
+        flex: 1; letter-spacing: 0.02em;
+        transition: transform 0.12s;
+      }
+      .fx-btn:active { transform: scale(0.96); }
+      .fx-btn.secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+      .fx-btn.danger {
+        background: linear-gradient(135deg, #ff5555, #cc3333);
+        color: white;
+      }
+      .fx-input, .fx-select, .fx-textarea {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px; padding: 10px 12px;
+        color: white; font-family: inherit; font-size: 14px;
+        width: 100%; box-sizing: border-box;
+      }
+      .fx-textarea { min-height: 80px; resize: none; }
+      .fx-input:focus, .fx-select:focus, .fx-textarea:focus {
+        outline: none; border-color: #c6ff2c;
+      }
+      /* === MENIUL MAI MULT: GRID DE CARDURI ====================== */
+      .fx-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .fx-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 14px 10px;
+        display: flex; flex-direction: column;
+        align-items: center; text-align: center;
+        gap: 6px; cursor: pointer;
+        transition: transform 0.12s, border-color 0.2s, background 0.2s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .fx-card:active {
+        transform: scale(0.96);
+        border-color: rgba(198, 255, 44, 0.4);
+        background: rgba(198, 255, 44, 0.06);
+      }
+      .fx-card-ic { font-size: 28px; line-height: 1; }
+      .fx-card-t { color: #c6ff2c; font-size: 13px; font-weight: 700; }
+      .fx-card-s { color: rgba(255, 255, 255, 0.55); font-size: 10px; line-height: 1.3; }
+      /* === COMPONENTE SPECIFICE ================================= */
+      /* Siguranță */
+      .fx-bpm-zone {
+        background: rgba(198, 255, 44, 0.08);
+        border: 1px solid rgba(198, 255, 44, 0.25);
+        border-radius: 12px; padding: 14px;
+        text-align: center; margin: 12px 0;
+      }
+      .fx-bpm-nr { font-size: 32px; font-weight: 800; color: #c6ff2c; line-height: 1; }
+      .fx-bpm-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
+      .fx-warn { background: rgba(255, 85, 85, 0.1); border: 1px solid rgba(255, 85, 85, 0.3); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.5; margin: 10px 0; }
+      .fx-warn strong { color: #ff8080; }
+      /* Pauză */
+      .fx-pauza-time {
+        font-size: 56px; font-weight: 800; color: #c6ff2c;
+        text-align: center; font-variant-numeric: tabular-nums;
+        line-height: 1; padding: 14px 0;
+      }
+      .fx-pauza-presets {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+        margin-bottom: 12px;
+      }
+      .fx-pauza-preset {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white; padding: 8px 4px; border-radius: 10px;
+        font-size: 12px; font-weight: 600; cursor: pointer;
+        font-family: inherit;
+      }
+      .fx-pauza-preset.activ {
+        background: rgba(198, 255, 44, 0.2); border-color: #c6ff2c; color: #c6ff2c;
+      }
+      /* Muzică: carduri pentru playlist-uri */
+      .fx-muz-card {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px; margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .fx-muz-ic { font-size: 22px; }
+      .fx-muz-txt { flex: 1; }
+      .fx-muz-t { font-size: 14px; font-weight: 600; color: white; }
+      .fx-muz-s { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+      /* Warm-up */
+      .fx-warmup-ex {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px; margin-bottom: 6px;
+      }
+      .fx-warmup-n { background: #c6ff2c; color: #101113; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+      .fx-warmup-t { flex: 1; font-size: 14px; }
+      .fx-warmup-sec { color: rgba(198, 255, 44, 0.8); font-weight: 600; font-size: 12px; }
+      /* Model muşchi SVG */
+      .fx-musc-svg { width: 100%; max-width: 200px; margin: 0 auto; display: block; }
+      .fx-musc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
+      .fx-musc-chip {
+        padding: 5px 10px; background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px; font-size: 11px; cursor: pointer;
+        color: rgba(255, 255, 255, 0.7); font-family: inherit;
+      }
+      .fx-musc-chip.activ { background: rgba(198, 255, 44, 0.2); border-color: #c6ff2c; color: #c6ff2c; }
+      .fx-musc-svg .muşchi { fill: rgba(255, 255, 255, 0.12); stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; transition: fill 0.2s; }
+      .fx-musc-svg .muşchi.activ { fill: #c6ff2c; stroke: #c6ff2c; }
+      /* Note în modal (reutilizez din vechiul Notite) */
+      .fx-nota {
+        background: rgba(255, 255, 255, 0.05); border-radius: 10px;
+        padding: 8px 12px; margin-bottom: 6px; position: relative;
+      }
+      .fx-nota-d { font-size: 10px; color: rgba(198, 255, 44, 0.75); margin-bottom: 3px; font-weight: 600; }
+      .fx-nota-t { white-space: pre-wrap; word-wrap: break-word; padding-right: 54px; font-size: 13px; line-height: 1.35; }
+      .fx-nota-del {
+        position: absolute; right: 6px; top: 6px;
+        background: rgba(255, 60, 60, 0.15); color: #ff8080; border: none;
+        padding: 3px 8px; border-radius: 8px; font-size: 10px; cursor: pointer;
+        font-family: inherit;
+      }
+      .fx-gol { color: rgba(255, 255, 255, 0.4); text-align: center; padding: 20px; font-size: 13px; }
       /* Overlay mesaj welcome. */
       #forta-salut {
         position: fixed;
@@ -670,17 +857,16 @@
     });
   </script>
   <script>
-    // Al 5-lea tab "Notițe" injectat în tab bar + modal pentru note.
+    // Tab "Mai mult" + meniu cu 8 features (Notițe, Siguranță, Warm-up, Pauză,
+    // Muzică, Recomandări, Export, Muşchi).
     __fortaReady(function () {
-      var LS = 'forta_notite';
-      function citeste() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } }
-      function salveaza(a) { localStorage.setItem(LS, JSON.stringify(a)); }
+      // ======= UTILITARE COMUNE ========================================
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, function (c) {
           return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
       }
-      function formateaza(iso) {
+      function fmtData(iso) {
         var d = new Date(iso);
         return String(d.getDate()).padStart(2, '0') + '/' +
                String(d.getMonth() + 1).padStart(2, '0') + '/' +
@@ -688,97 +874,360 @@
                String(d.getHours()).padStart(2, '0') + ':' +
                String(d.getMinutes()).padStart(2, '0');
       }
+      function citeste(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch (e) { return def; } }
+      function salveaza(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+      function vib(p) { if (navigator.vibrate) navigator.vibrate(p); }
 
-      function deschide() {
-        if (document.getElementById('forta-notite-modal')) return;
-        var modal = document.createElement('div');
-        modal.id = 'forta-notite-modal';
-        modal.innerHTML =
-          '<div class="forta-notite-box">' +
-            '<div class="forta-notite-head">' +
-              '<div class="forta-notite-titlu">📝 Notițele mele</div>' +
-              '<button class="forta-notite-inchide" type="button">×</button>' +
+      // ======= MODAL FACTORY ===========================================
+      function creeazaModal(titluIcon, titluText, bodyHtml, footerBtns) {
+        var overlay = document.createElement('div');
+        overlay.className = 'fx-overlay';
+        overlay.innerHTML =
+          '<div class="fx-modal">' +
+            '<div class="fx-head">' +
+              '<div class="fx-titlu"><span>' + titluIcon + '</span>' + titluText + '</div>' +
+              '<button class="fx-close" type="button">×</button>' +
             '</div>' +
-            '<textarea class="forta-notite-input" placeholder="Scrie o notă nouă..."></textarea>' +
-            '<button class="forta-notite-salveaza" type="button">Salvează nota</button>' +
-            '<div class="forta-notite-lista"></div>' +
+            '<div class="fx-body">' + bodyHtml + '</div>' +
+            (footerBtns ? '<div class="fx-footer">' + footerBtns + '</div>' : '') +
           '</div>';
-        document.body.appendChild(modal);
-        setTimeout(function () { modal.classList.add('show'); }, 10);
+        document.body.appendChild(overlay);
+        setTimeout(function () { overlay.classList.add('show'); }, 10);
+        function inchide() {
+          overlay.classList.remove('show');
+          setTimeout(function () { if (overlay.parentNode) overlay.remove(); }, 250);
+        }
+        overlay.querySelector('.fx-close').addEventListener('click', inchide);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) inchide(); });
+        return { el: overlay, inchide: inchide };
+      }
 
-        var inp = modal.querySelector('.forta-notite-input');
-        var lista = modal.querySelector('.forta-notite-lista');
-
-        function renderLista() {
-          var n = citeste();
-          if (!n.length) {
-            lista.innerHTML = '<div class="forta-notite-gol">Nicio notă încă.<br>Scrie-o pe prima mai sus!</div>';
-            return;
-          }
-          lista.innerHTML = n.slice().reverse().map(function (nota, revI) {
-            var realI = n.length - 1 - revI;
-            return '<div class="forta-notita">' +
-              '<div class="forta-notita-data">' + formateaza(nota.data) + '</div>' +
-              '<div class="forta-notita-text">' + escapeHtml(nota.text) + '</div>' +
-              '<button class="forta-notita-sterge" type="button" data-i="' + realI + '">Șterge</button>' +
+      // ======= 1. NOTIȚE ===============================================
+      function deschideNotite() {
+        var LS = 'forta_notite';
+        var m = creeazaModal('📝', 'Notițele mele',
+          '<textarea class="fx-textarea" id="fx-nota-in" placeholder="Scrie o notă nouă..."></textarea>' +
+          '<button class="fx-btn" id="fx-nota-sv" style="margin-top:10px;" type="button">Salvează nota</button>' +
+          '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);" id="fx-nota-list"></div>'
+        );
+        var inp = m.el.querySelector('#fx-nota-in');
+        var lst = m.el.querySelector('#fx-nota-list');
+        function render() {
+          var arr = citeste(LS, []);
+          if (!arr.length) { lst.innerHTML = '<div class="fx-gol">Nicio notă încă.<br>Scrie-o pe prima mai sus!</div>'; return; }
+          lst.innerHTML = arr.slice().reverse().map(function (n, i) {
+            var realI = arr.length - 1 - i;
+            return '<div class="fx-nota">' +
+              '<div class="fx-nota-d">' + fmtData(n.data) + '</div>' +
+              '<div class="fx-nota-t">' + escapeHtml(n.text) + '</div>' +
+              '<button class="fx-nota-del" type="button" data-i="' + realI + '">Șterge</button>' +
             '</div>';
           }).join('');
-          Array.prototype.forEach.call(lista.querySelectorAll('.forta-notita-sterge'), function (b) {
-            b.addEventListener('click', function (e) {
-              e.stopPropagation(); e.preventDefault();
-              var i = +this.getAttribute('data-i');
-              var arr = citeste();
-              arr.splice(i, 1);
-              salveaza(arr);
-              renderLista();
-              if (navigator.vibrate) navigator.vibrate(10);
+          Array.prototype.forEach.call(lst.querySelectorAll('.fx-nota-del'), function (b) {
+            b.addEventListener('click', function () {
+              var arr = citeste(LS, []); arr.splice(+this.getAttribute('data-i'), 1); salveaza(LS, arr); render(); vib(10);
             });
           });
         }
-
-        modal.querySelector('.forta-notite-salveaza').addEventListener('click', function (e) {
-          e.stopPropagation(); e.preventDefault();
-          var t = (inp.value || '').trim();
-          if (!t) return;
-          var arr = citeste();
-          arr.push({ data: new Date().toISOString(), text: t });
-          salveaza(arr);
-          inp.value = '';
-          renderLista();
-          if (navigator.vibrate) navigator.vibrate(20);
+        m.el.querySelector('#fx-nota-sv').addEventListener('click', function () {
+          var t = (inp.value || '').trim(); if (!t) return;
+          var arr = citeste(LS, []); arr.push({ data: new Date().toISOString(), text: t });
+          salveaza(LS, arr); inp.value = ''; render(); vib(20);
         });
-
-        function inchide() {
-          modal.classList.remove('show');
-          setTimeout(function () { if (modal.parentNode) modal.remove(); }, 300);
-        }
-        modal.querySelector('.forta-notite-inchide').addEventListener('click', inchide);
-        modal.addEventListener('click', function (e) {
-          if (e.target === modal) inchide();
-        });
-
-        renderLista();
+        render();
       }
 
+      // ======= 2. SIGURANȚĂ ============================================
+      function deschideSiguranta() {
+        var varsta = 30;
+        try {
+          var t = document.body.innerText || '';
+          var m = t.match(/Vârsta\s*[:\n]?\s*(\d+)/i) || t.match(/(\d{2})\s*ani/i);
+          if (m) varsta = parseInt(m[1], 10);
+        } catch (e) {}
+        var max = 220 - varsta;
+        var min = Math.round(max * 0.5);
+        var maxEf = Math.round(max * 0.85);
+        var modal = creeazaModal('❤️', 'Siguranță',
+          '<div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:6px;">Zona ta de puls optimă (vârstă ' + varsta + ' ani):</div>' +
+          '<div class="fx-bpm-zone">' +
+            '<div class="fx-bpm-nr">' + min + ' – ' + maxEf + ' BPM</div>' +
+            '<div class="fx-bpm-lbl">efort 50–85% din maxim (' + max + ')</div>' +
+          '</div>' +
+          '<div class="fx-warn">' +
+            '<strong>Amețeală, greață sau slăbiciune?</strong><br>Opreşte-te, aştează-te sau întinde-te, anunță pe cineva din sală. Nu relua antrenamentul azi.' +
+          '</div>' +
+          '<div class="fx-warn" style="background:rgba(255,30,30,0.2);border-color:rgba(255,30,30,0.5);">' +
+            '<strong style="color:#ff5050;">Sună la 112 dacă:</strong><br>• durere sau presiune în piept<br>• leşin / slăbiciune extremă<br>• respirație grea care nu trece<br>• bătăi neregulate inimă + stare de rău' +
+          '</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:10px;text-align:center;">Valorile sunt estimări. Unele boli şi medicamente le schimbă.</div>',
+          '<a href="tel:112" class="fx-btn danger" style="text-decoration:none;text-align:center;line-height:22px;">📞 Sună 112</a>'
+        );
+      }
+
+      // ======= 3. WARM-UP ==============================================
+      function deschideWarmup() {
+        var ex = [
+          { n: 'Jumping jacks', s: 30 },
+          { n: 'Rotații umeri (înainte + înapoi)', s: 20 },
+          { n: 'Rotații şold', s: 20 },
+          { n: 'Genuflexiuni uşoare', s: 30 },
+          { n: 'Lunge cu rotire trunchi', s: 30 },
+          { n: 'Flotări lente (knee-ups)', s: 20 },
+          { n: 'Stretch picioare', s: 30 },
+          { n: 'Stretch spate + brute', s: 30 }
+        ];
+        var html = ex.map(function (e, i) {
+          return '<div class="fx-warmup-ex">' +
+            '<div class="fx-warmup-n">' + (i + 1) + '</div>' +
+            '<div class="fx-warmup-t">' + e.n + '</div>' +
+            '<div class="fx-warmup-sec">' + e.s + 's</div>' +
+          '</div>';
+        }).join('');
+        var total = ex.reduce(function (a, b) { return a + b.s; }, 0);
+        creeazaModal('🔥', 'Warm-up',
+          '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">Înainte de antrenament. Total: ~' + Math.round(total / 60) + ' min</div>' +
+          html
+        );
+      }
+
+      // ======= 4. PAUZĂ ================================================
+      function deschidePauza() {
+        var durata = 90; var ramas = 90; var iv = null;
+        var m = creeazaModal('⏱️', 'Pauză între serii',
+          '<div class="fx-pauza-presets">' +
+            '<button class="fx-pauza-preset" data-s="60" type="button">60s</button>' +
+            '<button class="fx-pauza-preset activ" data-s="90" type="button">90s</button>' +
+            '<button class="fx-pauza-preset" data-s="120" type="button">2 min</button>' +
+            '<button class="fx-pauza-preset" data-s="180" type="button">3 min</button>' +
+            '<button class="fx-pauza-preset" data-s="300" type="button">5 min</button>' +
+          '</div>' +
+          '<div class="fx-pauza-time" id="fx-pauza-t">01:30</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button class="fx-btn secondary" id="fx-pauza-start" type="button">Pornire</button>' +
+            '<button class="fx-btn secondary" id="fx-pauza-plus" type="button">+30 sec</button>' +
+          '</div>'
+        );
+        var disp = m.el.querySelector('#fx-pauza-t');
+        function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+        function update() { disp.textContent = fmt(ramas); }
+        function porneste() {
+          if (iv) clearInterval(iv);
+          iv = setInterval(function () {
+            ramas--; update();
+            if (ramas <= 0) {
+              clearInterval(iv); iv = null;
+              vib([100, 50, 100, 50, 100]);
+              disp.style.color = '#ff5050';
+              disp.textContent = 'GATA!';
+            }
+          }, 1000);
+        }
+        m.el.querySelectorAll('.fx-pauza-preset').forEach(function (b) {
+          b.addEventListener('click', function () {
+            m.el.querySelectorAll('.fx-pauza-preset').forEach(function (x) { x.classList.remove('activ'); });
+            this.classList.add('activ');
+            durata = +this.getAttribute('data-s'); ramas = durata;
+            if (iv) { clearInterval(iv); iv = null; }
+            disp.style.color = '#c6ff2c'; update();
+          });
+        });
+        m.el.querySelector('#fx-pauza-start').addEventListener('click', porneste);
+        m.el.querySelector('#fx-pauza-plus').addEventListener('click', function () { ramas += 30; disp.style.color = '#c6ff2c'; update(); });
+        update();
+      }
+
+      // ======= 5. MUZICĂ ===============================================
+      function deschideMuzica() {
+        var lista = [
+          { ic: '💪', t: 'Gym Motivation', s: 'Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DXdxcBWuJkbcy' },
+          { ic: '🔥', t: 'Beast Mode', s: 'Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP' },
+          { ic: '⚡', t: 'Power Workout', s: 'Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DWUVpAXiEPK8P' },
+          { ic: '🔊', t: 'Workout Mix (YouTube)', s: 'YouTube', url: 'https://www.youtube.com/results?search_query=best+gym+workout+music+mix' },
+          { ic: '🥊', t: 'Rap Pump Up', s: 'Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DX8FwnYE6PRcL' },
+          { ic: '🧠', t: 'Focus / Calm', s: 'Spotify', url: 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ' }
+        ];
+        var html = lista.map(function (x) {
+          return '<a class="fx-muz-card" href="' + x.url + '" target="_blank" rel="noopener">' +
+            '<div class="fx-muz-ic">' + x.ic + '</div>' +
+            '<div class="fx-muz-txt"><div class="fx-muz-t">' + x.t + '</div><div class="fx-muz-s">' + x.s + '</div></div>' +
+            '<div style="color:#c6ff2c;font-size:18px;">→</div>' +
+          '</a>';
+        }).join('');
+        creeazaModal('🎵', 'Muzică',
+          '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">Click deschide playlist în Spotify/YouTube</div>' +
+          html
+        );
+      }
+
+      // ======= 6. RECOMANDĂRI DUPĂ EXERCIȚIU ============================
+      function deschideRecomandari() {
+        var dupa = {
+          'piept':    { urmator: 'spate, triceps sau cardio uşor', evita: 'alt exercițiu greu de piept' },
+          'spate':    { urmator: 'piept, biceps sau stretch', evita: 'alt exercițiu greu de spate' },
+          'picioare': { urmator: 'brațe, umeri (zi uşoară) sau odihnă', evita: 'cardio intens' },
+          'umeri':    { urmator: 'brațe sau core', evita: 'piept greu' },
+          'biceps':   { urmator: 'triceps, spate sau abdomen', evita: 'alt exercițiu greu de biceps' },
+          'triceps':  { urmator: 'biceps, piept uşor sau umeri', evita: 'alt exercițiu greu de triceps' },
+          'abdomen':  { urmator: 'cardio uşor sau stretch', evita: 'picioare grele' },
+          'cardio':   { urmator: 'stretching sau odihnă', evita: 'alt antrenament greu azi' }
+        };
+        var opt = Object.keys(dupa).map(function (k) {
+          return '<option value="' + k + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</option>';
+        }).join('');
+        var m = creeazaModal('💪', 'Recomandări',
+          '<div style="font-size:13px;margin-bottom:8px;">Ce grupă ai lucrat acum?</div>' +
+          '<select class="fx-select" id="fx-rec-sel">' + opt + '</select>' +
+          '<div id="fx-rec-out" style="margin-top:14px;"></div>'
+        );
+        function render() {
+          var k = m.el.querySelector('#fx-rec-sel').value;
+          var r = dupa[k];
+          m.el.querySelector('#fx-rec-out').innerHTML =
+            '<div class="fx-bpm-zone" style="text-align:left;padding:14px;">' +
+              '<div style="font-size:11px;color:rgba(198,255,44,0.8);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Următorul exercițiu</div>' +
+              '<div style="font-size:15px;font-weight:600;">' + r.urmator + '</div>' +
+            '</div>' +
+            '<div class="fx-warn" style="margin-top:8px;"><strong>Evită:</strong> ' + r.evita + '</div>';
+        }
+        m.el.querySelector('#fx-rec-sel').addEventListener('change', render);
+        render();
+      }
+
+      // ======= 7. EXPORT DATE ==========================================
+      function deschideExport() {
+        var toate = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (/^forta_/.test(k)) toate[k] = localStorage.getItem(k);
+        }
+        var cnt = Object.keys(toate).length;
+        var m = creeazaModal('📅', 'Export date',
+          '<div style="font-size:13px;margin-bottom:10px;">Toate datele tale (prezență, sesiuni, notițe, calendar etc).</div>' +
+          '<div class="fx-bpm-zone" style="padding:14px;">' +
+            '<div class="fx-bpm-nr" style="font-size:28px;">' + cnt + '</div>' +
+            '<div class="fx-bpm-lbl">chei salvate local</div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,0.5);text-align:center;margin-top:8px;">Fişierul JSON se descarcă şi poate fi importat ulterior.</div>',
+          '<button class="fx-btn" id="fx-exp-dl" type="button">⬇️ Descarcă fişier</button>'
+        );
+        m.el.querySelector('#fx-exp-dl').addEventListener('click', function () {
+          var blob = new Blob([JSON.stringify(toate, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'forta-pwa-date-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          URL.revokeObjectURL(url); vib(20);
+        });
+      }
+
+      // ======= 8. MODEL MUŞCHI =========================================
+      function deschideMuschi() {
+        var muschi = ['Piept', 'Spate', 'Umeri', 'Biceps', 'Triceps', 'Abdomen', 'Cvadriceps', 'Fesieri', 'Gambe', 'Antebraț'];
+        var chips = muschi.map(function (n) {
+          return '<button class="fx-musc-chip" type="button" data-m="' + n + '">' + n + '</button>';
+        }).join('');
+        var svg =
+          '<svg class="fx-musc-svg" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">' +
+            // cap
+            '<circle cx="100" cy="30" r="22" class="muşchi" />' +
+            // umeri
+            '<ellipse class="muşchi" data-m="Umeri" cx="65" cy="72" rx="18" ry="14" />' +
+            '<ellipse class="muşchi" data-m="Umeri" cx="135" cy="72" rx="18" ry="14" />' +
+            // piept
+            '<path class="muşchi" data-m="Piept" d="M 70 80 Q 100 75 130 80 L 125 115 Q 100 120 75 115 Z" />' +
+            // abdomen
+            '<rect class="muşchi" data-m="Abdomen" x="80" y="125" width="40" height="55" rx="4" />' +
+            // biceps
+            '<ellipse class="muşchi" data-m="Biceps" cx="46" cy="110" rx="12" ry="22" />' +
+            '<ellipse class="muşchi" data-m="Biceps" cx="154" cy="110" rx="12" ry="22" />' +
+            // triceps (jumătatea antebrațului)
+            '<ellipse class="muşchi" data-m="Triceps" cx="42" cy="150" rx="10" ry="18" />' +
+            '<ellipse class="muşchi" data-m="Triceps" cx="158" cy="150" rx="10" ry="18" />' +
+            // antebraţ
+            '<ellipse class="muşchi" data-m="Antebraț" cx="40" cy="195" rx="9" ry="20" />' +
+            '<ellipse class="muşchi" data-m="Antebraț" cx="160" cy="195" rx="9" ry="20" />' +
+            // cvadriceps (coapse)
+            '<ellipse class="muşchi" data-m="Cvadriceps" cx="82" cy="230" rx="16" ry="42" />' +
+            '<ellipse class="muşchi" data-m="Cvadriceps" cx="118" cy="230" rx="16" ry="42" />' +
+            // gambe
+            '<ellipse class="muşchi" data-m="Gambe" cx="82" cy="320" rx="12" ry="35" />' +
+            '<ellipse class="muşchi" data-m="Gambe" cx="118" cy="320" rx="12" ry="35" />' +
+          '</svg>';
+        var m = creeazaModal('🥼', 'Muşchi lucrați',
+          '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;text-align:center;">Apasă pe muşchi în listă ca să vezi pe model</div>' +
+          svg +
+          '<div class="fx-musc-chips">' + chips + '</div>'
+        );
+        var activi = new Set();
+        function apply() {
+          m.el.querySelectorAll('.muşchi[data-m]').forEach(function (e) {
+            if (activi.has(e.getAttribute('data-m'))) e.classList.add('activ');
+            else e.classList.remove('activ');
+          });
+          m.el.querySelectorAll('.fx-musc-chip').forEach(function (b) {
+            if (activi.has(b.getAttribute('data-m'))) b.classList.add('activ');
+            else b.classList.remove('activ');
+          });
+        }
+        m.el.querySelectorAll('.fx-musc-chip').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var n = this.getAttribute('data-m');
+            if (activi.has(n)) activi.delete(n); else activi.add(n);
+            apply(); vib(8);
+          });
+        });
+      }
+
+      // ======= MENIUL PRINCIPAL "MAI MULT" =============================
+      function deschideMaiMult() {
+        var cards = [
+          { ic: '📝', t: 'Notițe', s: 'Scrie şi salvează', f: deschideNotite },
+          { ic: '❤️', t: 'Siguranță', s: 'BPM şi 112', f: deschideSiguranta },
+          { ic: '🔥', t: 'Warm-up', s: 'Încălzire', f: deschideWarmup },
+          { ic: '⏱️', t: 'Pauză', s: 'Între serii', f: deschidePauza },
+          { ic: '🎵', t: 'Muzică', s: 'Playlists', f: deschideMuzica },
+          { ic: '💪', t: 'Recomandări', s: 'După exercițiu', f: deschideRecomandari },
+          { ic: '📅', t: 'Export date', s: 'Salvare JSON', f: deschideExport },
+          { ic: '🥼', t: 'Muşchi', s: 'Model vizual', f: deschideMuschi }
+        ];
+        var html = '<div class="fx-grid">' + cards.map(function (c, i) {
+          return '<div class="fx-card" data-i="' + i + '">' +
+            '<div class="fx-card-ic">' + c.ic + '</div>' +
+            '<div class="fx-card-t">' + c.t + '</div>' +
+            '<div class="fx-card-s">' + c.s + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+        var m = creeazaModal('✨', 'Mai mult', html);
+        m.el.querySelectorAll('.fx-card').forEach(function (c) {
+          c.addEventListener('click', function () {
+            var i = +this.getAttribute('data-i');
+            m.inchide();
+            setTimeout(function () { cards[i].f(); }, 220);
+            vib(10);
+          });
+        });
+      }
+
+      // ======= INJECTARE TAB "MAI MULT" ================================
       function injecteaza() {
         var tablist = document.querySelector('[role="tablist"]');
         if (!tablist) return;
-        if (tablist.querySelector('[data-forta-notite]')) return; // deja injectat
+        if (tablist.querySelector('[data-forta-extra]')) return;
         var btn = document.createElement('div');
-        btn.setAttribute('data-forta-notite', '1');
+        btn.setAttribute('data-forta-extra', '1');
         btn.setAttribute('role', 'tab');
-        btn.innerHTML = '<div class="ic">📝</div><div>Notițe</div>';
+        btn.innerHTML = '<div class="ic">•••</div><div>Mai mult</div>';
         btn.addEventListener('click', function (e) {
           e.stopPropagation(); e.preventDefault();
-          deschide();
-          if (navigator.vibrate) navigator.vibrate(12);
+          deschideMaiMult(); vib(12);
         }, true);
         tablist.appendChild(btn);
       }
-
       var obs = new MutationObserver(function () {
-        clearTimeout(window.__fortaNotiteT);
-        window.__fortaNotiteT = setTimeout(injecteaza, 200);
+        clearTimeout(window.__fortaExtraT);
+        window.__fortaExtraT = setTimeout(injecteaza, 200);
       });
       obs.observe(document.body, { childList: true, subtree: true });
       setTimeout(injecteaza, 500);
