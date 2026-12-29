@@ -1817,22 +1817,9 @@
         return true;
       }
 
-      // Ascunde mesajul implicit "Azi e zi de odihnă" din Expo DACĂ planul de azi nu e odihna
-      function ascundeOdihnaExpo() {
-        var pAzi = planAzi();
-        var azilaOdihna = pAzi && pAzi.tip === 'odihna';
-        var toate = document.querySelectorAll('*');
-        for (var i = 0; i < toate.length; i++) {
-          var e = toate[i];
-          if (e.children.length > 2) continue;
-          var t = (e.textContent || '').trim();
-          if (!/^Azi\s+e\s+zi\s+de\s+odihn/i.test(t) || t.length > 100) continue;
-          var card = e;
-          for (var j = 0; j < 4; j++) { if (card.parentElement) card = card.parentElement; }
-          if (azilaOdihna) card.removeAttribute('data-forta-hide-odihna');
-          else card.setAttribute('data-forta-hide-odihna', '1');
-        }
-      }
+      // Ascunderea Expo "zi de odihnă" dezactivată — ascundea prea mult conținut.
+      // Dacă user vrea să nu vadă textul, poate alege "Odihnă" în tab Plan.
+      function ascundeOdihnaExpo() { /* no-op */ }
 
       function cauta() {
         var toate = document.querySelectorAll('div');
