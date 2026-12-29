@@ -2,11 +2,19 @@
 // rețea după prima deschidere. Pozele de exerciții de pe jsDelivr se cachează
 // oportunist ca stale-while-revalidate, ca să fie disponibile la sală.
 
-const VERSIUNE = 'forta-v2';
+const VERSIUNE = 'forta-v3';
 const CDN_POZE = 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db';
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  // La install, ştergem TOATE cache-urile vechi ca să nu mai existe HTML/JS stale
+  // de la versiuni anterioare. Apoi luăm imediat controlul.
+  e.waitUntil(
+    (async () => {
+      const chei = await caches.keys();
+      await Promise.all(chei.filter((c) => c !== VERSIUNE).map((c) => caches.delete(c)));
+      await self.skipWaiting();
+    })(),
+  );
 });
 
 self.addEventListener('activate', (e) => {
