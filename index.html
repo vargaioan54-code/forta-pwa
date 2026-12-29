@@ -632,6 +632,22 @@
         background: rgba(198, 255, 44, 0.15);
         color: #c6ff2c;
       }
+      .fx-anatomy-img {
+        width: 100%;
+        max-width: 320px;
+        display: block;
+        margin: 0 auto;
+        background: #f5f0e8;
+        border-radius: 14px;
+        padding: 6px;
+        box-sizing: border-box;
+        min-height: 380px;
+      }
+      .fx-anatomy-credit {
+        font-size: 10px; color: rgba(255,255,255,0.45);
+        text-align: center; margin-top: 6px;
+      }
+      .fx-anatomy-credit a { color: rgba(198, 255, 44, 0.8); text-decoration: none; }
       .fx-anatomy {
         background: #2a2d35;
         border-radius: 14px;
@@ -1545,14 +1561,44 @@
           '</svg>' + '<div class="fx-anatomy-lbl">Spate</div>';
         }
 
+        // Humanome muscle mapping (RO -> EN keys from humanome.co API)
+        var MAP_HUM = {
+          piept: ['chest'],
+          umeri: ['front-deltoid', 'lateral-deltoid', 'rear-deltoid'],
+          biceps: ['biceps'],
+          triceps: ['triceps'],
+          antebrat: ['forearms'],
+          abdomen: ['abs', 'obliques'],
+          spate: ['lats', 'traps', 'lower-back'],
+          fesieri: ['glutes'],
+          picioare: ['quadriceps', 'hamstrings', 'calves']
+        };
+        var GRUPE_LST = ['piept', 'umeri', 'biceps', 'triceps', 'antebrat', 'abdomen', 'spate', 'fesieri', 'picioare'];
+        var GRUPE_LBL = { piept: 'Piept', umeri: 'Umeri', biceps: 'Biceps', triceps: 'Triceps', antebrat: 'Antebraț', abdomen: 'Abdomen', spate: 'Spate', fesieri: 'Fesieri', picioare: 'Picioare' };
         var vedereCurenta = 'fata';
-        var html = '<div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px;text-align:center;">Apasă pe muşchii pe care vrei să-i lucrezi</div>' +
+
+        function buildUrl() {
+          var muschi = [];
+          activi.forEach(function (g) { if (MAP_HUM[g]) MAP_HUM[g].forEach(function (mm) { muschi.push(mm); }); });
+          var muschiStr = muschi.length ? muschi.join(',') : 'none';
+          var view = vedereCurenta === 'fata' ? 'front' : 'back';
+          return 'https://humanome.co/muscle-map/picture/' + encodeURIComponent(muschiStr) + '.png?view=' + view + '&color=red&width=600';
+        }
+
+        function grupeChips() {
+          return GRUPE_LST.map(function (g) {
+            return '<button type="button" class="fx-musc-chip' + (activi.has(g) ? ' activ' : '') + '" data-g="' + g + '">' + GRUPE_LBL[g] + '</button>';
+          }).join('');
+        }
+
+        var html = '<div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px;text-align:center;">Apasă pe grupele pe care vrei să le lucrezi</div>' +
           '<div class="fx-anat-toggle">' +
             '<button type="button" data-v="fata" class="activ">Față</button>' +
             '<button type="button" data-v="spate">Spate</button>' +
           '</div>' +
-          '<div class="fx-anatomy-wrap" id="fx-anat-svg">' + svgFata() + '</div>' +
-          '<div class="fx-musc-chips" id="fx-anat-sel"></div>' +
+          '<div class="fx-musc-chips" id="fx-anat-grupe" style="margin-bottom:10px;">' + grupeChips() + '</div>' +
+          '<img class="fx-anatomy-img" id="fx-anat-img" src="' + buildUrl() + '" alt="Anatomie" />' +
+          '<div class="fx-anatomy-credit">Imagine: <a href="https://humanome.co" target="_blank" rel="noopener">Humanome.co</a> (CC BY-SA)</div>' +
           '<div style="margin-top:14px;display:flex;gap:8px;">' +
             '<button type="button" class="fx-btn secondary" id="fx-anat-odihna">🌙 Odihnă</button>' +
             (existent ? '<button type="button" class="fx-btn secondary" id="fx-anat-sterge" style="color:#ff8080;">🗑️ Șterge</button>' : '') +
@@ -1562,25 +1608,19 @@
           '<button type="button" class="fx-btn" id="fx-anat-ok">Salvează plan</button>'
         );
 
-        function renderSel() {
-          var chips = Array.from(activi).map(function (g) {
-            return '<span class="fx-musc-chip activ">' + g.charAt(0).toUpperCase() + g.slice(1) + '</span>';
-          }).join('');
-          m.el.querySelector('#fx-anat-sel').innerHTML = chips || '<span style="font-size:11px;color:rgba(255,255,255,0.4);">Încă niciun muşchi ales</span>';
-          m.el.querySelectorAll('.mu').forEach(function (p) {
-            if (activi.has(p.getAttribute('data-g'))) p.classList.add('activ');
-            else p.classList.remove('activ');
-          });
+        function refreshImg() {
+          m.el.querySelector('#fx-anat-img').src = buildUrl();
+          m.el.querySelector('#fx-anat-grupe').innerHTML = grupeChips();
+          bindChips();
         }
 
-        function bindMuschi() {
-          m.el.querySelectorAll('.mu').forEach(function (p) {
-            if (p.hasAttribute('data-bound')) return;
-            p.setAttribute('data-bound', '1');
-            p.addEventListener('click', function () {
+        function bindChips() {
+          m.el.querySelectorAll('.fx-musc-chip[data-g]').forEach(function (b) {
+            b.addEventListener('click', function () {
               var g = this.getAttribute('data-g');
               if (activi.has(g)) activi.delete(g); else activi.add(g);
-              renderSel(); vib(8);
+              refreshImg();
+              vib(8);
             });
           });
         }
@@ -1592,14 +1632,12 @@
             vedereCurenta = v;
             m.el.querySelectorAll('.fx-anat-toggle button').forEach(function (x) { x.classList.remove('activ'); });
             this.classList.add('activ');
-            m.el.querySelector('#fx-anat-svg').innerHTML = v === 'fata' ? svgFata() : svgSpate();
-            bindMuschi();
-            renderSel();
+            refreshImg();
             vib(6);
           });
         });
 
-        bindMuschi();
+        bindChips();
 
         m.el.querySelector('#fx-anat-odihna').addEventListener('click', function () {
           var p = planCurent();
@@ -1623,7 +1661,7 @@
           salveazaPlan(p); m.inchide(); renderPlanner(); vib(20);
         });
 
-        renderSel();
+        /* chips reflect selection via refreshImg() when state changes */
       }
 
       function planZiManual(zi) {
