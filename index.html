@@ -1285,33 +1285,48 @@
       function deschidePlanZi(zi) {
         var plan = planCurent();
         var existent = plan[zi];
-        var cards =
-          '<div class="fx-grid">' +
-            '<div class="fx-card" data-a="odihna"><div class="fx-card-ic">🌙</div><div class="fx-card-t">Odihnă</div><div class="fx-card-s">Zi fără sală</div></div>' +
-            '<div class="fx-card" data-a="eu"><div class="fx-card-ic">🎯</div><div class="fx-card-t">Aleg eu</div><div class="fx-card-s">Bifez ex.</div></div>' +
-            '<div class="fx-card" data-a="auto"><div class="fx-card-ic">✨</div><div class="fx-card-t">Automat</div><div class="fx-card-s">Pe grupă</div></div>' +
-            (existent ? '<div class="fx-card" data-a="sterge" style="border-color:rgba(255,85,85,0.3);"><div class="fx-card-ic">🗑️</div><div class="fx-card-t" style="color:#ff8080;">Șterge</div><div class="fx-card-s">Planul curent</div></div>' : '') +
+        var ICOANE = { piept: '💪', spate: '🧍‍♂️', umeri: '🏋️', picioare: '🦵', biceps: '💪', triceps: '💥', abdomen: '🔥', cardio: '🏃' };
+        // Grid cu TOATE grupele + Odihnă (+ Șterge dacă există plan)
+        var html = '<div style="font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:12px;">Apasă pe grupa pe care vrei s-o lucrezi:</div><div class="fx-grid">';
+        Object.keys(EXERCITII).forEach(function (g) {
+          var activ = existent && existent.tip === 'auto-' + g;
+          html += '<div class="fx-card" data-g="' + g + '"' + (activ ? ' style="border-color:#c6ff2c;background:rgba(198,255,44,0.1);"' : '') + '>' +
+            '<div class="fx-card-ic">' + (ICOANE[g] || '💪') + '</div>' +
+            '<div class="fx-card-t">' + g.charAt(0).toUpperCase() + g.slice(1) + '</div>' +
+            '<div class="fx-card-s">' + EXERCITII[g].length + ' exerciții</div>' +
           '</div>';
-        var m = creeazaModal('📅', 'Plan pentru ' + zi, cards);
+        });
+        var odihnaActiv = existent && existent.tip === 'odihna';
+        html += '<div class="fx-card" data-g="__odihna"' + (odihnaActiv ? ' style="border-color:#c6ff2c;background:rgba(198,255,44,0.1);"' : '') + '>' +
+          '<div class="fx-card-ic">🌙</div>' +
+          '<div class="fx-card-t">Odihnă</div>' +
+          '<div class="fx-card-s">Zi fără sală</div>' +
+        '</div>';
+        if (existent) {
+          html += '<div class="fx-card" data-g="__sterge" style="border-color:rgba(255,85,85,0.3);">' +
+            '<div class="fx-card-ic">🗑️</div>' +
+            '<div class="fx-card-t" style="color:#ff8080;">Șterge plan</div>' +
+            '<div class="fx-card-s">Scoate planul</div>' +
+          '</div>';
+        }
+        html += '</div>';
+        var m = creeazaModal('📅', 'Plan pentru ' + zi, html);
         m.el.querySelectorAll('.fx-card').forEach(function (c) {
           c.addEventListener('click', function () {
-            var a = this.getAttribute('data-a');
-            m.inchide();
-            if (a === 'odihna') {
-              setTimeout(function () {
-                var p = planCurent();
-                p[zi] = { tip: 'odihna', exercitii: [], data: new Date().toISOString() };
-                salveazaPlan(p); renderPlanner(); vib(15);
-              }, 220);
-            } else if (a === 'eu') {
-              setTimeout(function () { planZiManual(zi); }, 220);
-            } else if (a === 'auto') {
-              setTimeout(function () { planZiAuto(zi); }, 220);
-            } else if (a === 'sterge') {
-              setTimeout(function () {
-                var p = planCurent(); delete p[zi]; salveazaPlan(p); renderPlanner(); vib(10);
-              }, 220);
+            var g = this.getAttribute('data-g');
+            var p = planCurent();
+            if (g === '__sterge') {
+              delete p[zi];
+            } else if (g === '__odihna') {
+              p[zi] = { tip: 'odihna', exercitii: [], data: new Date().toISOString() };
+            } else {
+              var sel = EXERCITII[g].map(function (ex) { return { ex: ex, grupa: g }; });
+              p[zi] = { tip: 'auto-' + g, exercitii: sel, data: new Date().toISOString() };
             }
+            salveazaPlan(p);
+            m.inchide();
+            renderPlanner();
+            vib(15);
           });
         });
       }
