@@ -43,12 +43,21 @@
         overflow: hidden;
       }
       /* FIX CRITIC: Expo Web / react-native-web rendereză wrapper-ul principal
-         cu backgroundColor hardcoded rgb(242,242,242) = aproape alb. Suprascriu
-         toate div-urile root-ale lui ca să fie dark. */
+         cu backgroundColor hardcoded rgb(242,242,242). Suprascriu TOATE div-urile
+         root-ale lui pe toate nivelurile ca să fie dark — elimină orice bandă albă. */
       #root > div,
       #root > div > div,
-      #root > div > div > div {
+      #root > div > div > div,
+      #root > div > div > div > div {
         background-color: #101113 !important;
+        min-height: 100% !important;
+      }
+      /* Padding-bottom pe scroll containers ca ultimul conținut să nu intre
+         sub tab bar. Variabila se actualizează live când user modifică înălțimea. */
+      #root [class*="r-13awgt0"] > div,
+      #root main,
+      #root [role="main"] {
+        padding-bottom: calc(var(--bar-height) + env(safe-area-inset-bottom) + 10px);
       }
       /* Tab bar stil Instagram. Valorile ajustabile live prin long-press (vezi JS mai jos). */
       :root {
@@ -64,9 +73,14 @@
         display: flex !important;
         justify-content: space-around !important;
         align-items: center !important;
-        height: var(--bar-height) !important;
+        height: calc(var(--bar-height) + env(safe-area-inset-bottom)) !important;
         padding-bottom: env(safe-area-inset-bottom) !important;
-        background: rgba(10, 10, 20, 0.35) !important;
+        /* Fundal semi-transparent + blur, dar extins garantat până jos cu gradient
+           către opac complet în zona safe-area (home indicator) — nu lasă bandă albă. */
+        background: linear-gradient(to bottom,
+          rgba(16, 17, 19, 0.75) 0%,
+          rgba(16, 17, 19, 0.92) 60%,
+          #101113 100%) !important;
         -webkit-backdrop-filter: blur(20px) saturate(160%);
         backdrop-filter: blur(20px) saturate(160%);
         border: none !important;
@@ -74,10 +88,21 @@
         border-radius: 0 !important;
         box-shadow: none !important;
         z-index: 100 !important;
-        box-sizing: content-box !important;
+        box-sizing: border-box !important;
         overflow: visible !important;
         will-change: transform;
         contain: paint layout;
+      }
+      /* Strat solid dark sub bară (dacă user o mută mai sus cu tuner, să nu rămână gol). */
+      [role="tablist"]::after {
+        content: '';
+        position: fixed;
+        left: 0; right: 0;
+        bottom: 0;
+        height: calc(var(--bar-bottom) + env(safe-area-inset-bottom));
+        background: #101113;
+        z-index: 99;
+        pointer-events: none;
       }
       /* Panel de ajustare bară — apare la long-press pe bară. */
       #bar-tuner {
