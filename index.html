@@ -7,19 +7,27 @@
     <title>FORȚĂ</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      /* html ocupă întreg viewport-ul (inclusiv zona unde poate aparea bara Safari)
-         şi are fundal dark — orice bandă care apare sub body e tot neagră, nu albă. */
+      /* Pseudo-element fixed care acoperă GARANTAT tot viewport-ul (inclusiv zona
+         bara Safari / safe-area), ca orice bandă "albă" să fie înlocuită cu culoarea app-ului. */
+      html::before {
+        content: '';
+        position: fixed;
+        top: -100px;
+        left: -100px;
+        right: -100px;
+        bottom: -100px;
+        background: #101113;
+        z-index: -1;
+        pointer-events: none;
+      }
       html {
         margin: 0;
         width: 100%;
-        height: 100vh;
-        height: 100lvh; /* largest viewport = mereu maxim, acoperă tot */
+        height: 100%;
         background-color: #101113;
         overflow: hidden;
         overscroll-behavior: none;
       }
-      /* body rămâne pe svh (small = mereu egal cu starea "bară vizibilă")
-         ca layout-ul să nu se shift-eze când bara Safari apare/dispare. */
       body {
         margin: 0;
         width: 100%;
