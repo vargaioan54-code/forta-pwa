@@ -27,13 +27,13 @@
     </style>
   <meta name="theme-color" content="#101113">
 <meta name="description" content="Asistent personal de sală — plan, antrenament, progres.">
-<link rel="icon" href="/favicon.ico"/>
+<link rel="icon" href="favicon.ico"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FORȚĂ">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <style>
     /* Fără pinch-zoom și fără double-tap-zoom — aplicația nu e o pagină web. */
     html, body, #root { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
@@ -55,7 +55,7 @@
         location.reload();
       });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
           // Verifică update-uri la fiecare revenire pe tab şi o dată pe minut.
           var verifică = function () { reg.update().catch(function () {}); };
           document.addEventListener('visibilitychange', function () {
@@ -76,6 +76,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js" defer></script><script src="/_expo/static/js/web/__common-707e92e4465f3233966cdba5682058d8.js" defer></script><script src="/_expo/static/js/web/entry-6a02c5424da7dbcfa29c81d73aded213.js" defer></script>
+  <script src="_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js" defer></script><script src="_expo/static/js/web/__common-707e92e4465f3233966cdba5682058d8.js" defer></script><script src="_expo/static/js/web/entry-6a02c5424da7dbcfa29c81d73aded213.js" defer></script>
 </body>
 </html>
