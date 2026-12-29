@@ -108,35 +108,24 @@
       [role="tablist"] [role="tab"] {
         padding: 4px 0 !important;
       }
-      /* Marcaj zi de sală selectată în calendar (overlay). */
-      .forta-zi-sala {
-        position: relative;
-      }
-      .forta-zi-sala::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: -4px;
-        width: 20px;
-        height: 3px;
-        background: #c6ff2c;
-        border-radius: 2px;
-        transform: translateX(-50%);
-        pointer-events: none;
-        box-shadow: 0 0 6px rgba(198, 255, 44, 0.6);
-      }
-      .forta-zi-sala-ring {
-        box-shadow: inset 0 0 0 2px rgba(198, 255, 44, 0.5);
-        border-radius: 999px;
-      }
-      /* Zi de odihnă marcată de user */
-      .forta-zi-odihna { position: relative; }
-      .forta-zi-odihna::after {
-        content: '🌙';
+      /* Calendar Acasă — marcaj automat bazat pe Prezență:
+         ✓ verde = ai fost la sală; ✗ roşu = ai ratat (doar pentru trecut) */
+      .forta-prezent, .forta-ratat { position: relative; }
+      .forta-prezent::after {
+        content: '✓';
         position: absolute; left: 50%; bottom: -14px;
-        font-size: 11px; transform: translateX(-50%);
-        pointer-events: none;
-        filter: drop-shadow(0 0 4px rgba(150, 180, 255, 0.5));
+        font-size: 13px; color: #c6ff2c;
+        transform: translateX(-50%);
+        font-weight: 900; pointer-events: none;
+        text-shadow: 0 0 5px rgba(198, 255, 44, 0.7);
+      }
+      .forta-ratat::after {
+        content: '✗';
+        position: absolute; left: 50%; bottom: -14px;
+        font-size: 13px; color: #ff5050;
+        transform: translateX(-50%);
+        font-weight: 900; pointer-events: none;
+        text-shadow: 0 0 5px rgba(255, 80, 80, 0.5);
       }
       /* Ascund mesajul Expo "Azi e zi de odihnă" implicit */
       [data-forta-hide-odihna] { display: none !important; }
@@ -1750,14 +1739,34 @@
     // marchează cu accent verde și salvează în localStorage ca ziua săptămânii.
     // Funcţionează ca overlay peste build-ul Expo, zero dependţă de componenta internă.
     (function () {
-      var LS_SALA = 'forta_zile_sala';
-      var LS_ODIHNA = 'forta_zile_odihna';
+      // Cleanup: elimin datele vechi (manual click sala/odihna) — nu mai sunt folosite
+      try {
+        localStorage.removeItem('forta_zile_sala');
+        localStorage.removeItem('forta_zile_odihna');
+      } catch (e) {}
 
-      function citeste(k) {
-        try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; }
+      function zilePrezente() {
+        try {
+          var p = JSON.parse(localStorage.getItem('forta_prezenta') || '{}');
+          return p.zile || [];
+        } catch (e) { return []; }
       }
-      function salveaza(k, arr) {
-        localStorage.setItem(k, JSON.stringify(arr));
+
+      function cheieSapt(d) {
+        d = d || new Date();
+        var zi = d.getDay();
+        var diff = zi === 0 ? 6 : zi - 1;
+        var luni = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
+        return luni.getFullYear() + '-' + String(luni.getMonth() + 1).padStart(2, '0') + '-' + String(luni.getDate()).padStart(2, '0');
+      }
+
+      function planAzi() {
+        try {
+          var p = JSON.parse(localStorage.getItem('forta_planuri') || '{}');
+          var ch = cheieSapt();
+          var ziNume = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'][new Date().getDay()];
+          return p[ch] && p[ch][ziNume] ? p[ch][ziNume] : null;
+        } catch (e) { return null; }
       }
 
       function esteCalendar(parent) {
@@ -1781,43 +1790,37 @@
       function aplicaMarcaje(parent) {
         var cal = esteCalendar(parent);
         if (!cal) return false;
-        var sala = citeste(LS_SALA);
-        var odihna = citeste(LS_ODIHNA);
+        var azi = new Date(); azi.setHours(0, 0, 0, 0);
+        var ziCurenta = azi.getDay();
+        var offset = cal.pornire === 1
+          ? (ziCurenta === 0 ? 6 : ziCurenta - 1)
+          : ziCurenta;
+        var startDate = new Date(azi);
+        startDate.setDate(azi.getDate() - offset);
+
+        var prezente = zilePrezente();
+
         cal.zile.forEach(function (z, idx) {
-          var ziuaSapt = (cal.pornire + idx) % 7;
-          z.el.setAttribute('data-forta-zi', ziuaSapt);
-          if (!z.el.hasAttribute('data-forta-bound')) {
-            z.el.setAttribute('data-forta-bound', '1');
-            z.el.style.cursor = 'pointer';
-            z.el.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var s = citeste(LS_SALA), o = citeste(LS_ODIHNA);
-              var inS = s.indexOf(ziuaSapt), inO = o.indexOf(ziuaSapt);
-              if (inS === -1 && inO === -1) {
-                s.push(ziuaSapt); salveaza(LS_SALA, s);
-              } else if (inS !== -1) {
-                s.splice(inS, 1); salveaza(LS_SALA, s);
-                o.push(ziuaSapt); salveaza(LS_ODIHNA, o);
-              } else {
-                o.splice(inO, 1); salveaza(LS_ODIHNA, o);
-              }
-              aplicaMarcaje(parent);
-              ascundeOdihnaExpo();
-              if (navigator.vibrate) navigator.vibrate(15);
-            }, true);
+          var d = new Date(startDate);
+          d.setDate(startDate.getDate() + idx);
+          var cheie = d.getFullYear() + '-' +
+                      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                      String(d.getDate()).padStart(2, '0');
+          z.el.classList.remove('forta-prezent');
+          z.el.classList.remove('forta-ratat');
+          if (prezente.indexOf(cheie) !== -1) {
+            z.el.classList.add('forta-prezent');
+          } else if (d < azi) {
+            z.el.classList.add('forta-ratat');
           }
-          z.el.classList.remove('forta-zi-sala');
-          z.el.classList.remove('forta-zi-odihna');
-          if (sala.indexOf(ziuaSapt) !== -1) z.el.classList.add('forta-zi-sala');
-          else if (odihna.indexOf(ziuaSapt) !== -1) z.el.classList.add('forta-zi-odihna');
         });
         return true;
       }
 
-      // Ascunde mesajul implicit "Azi e zi de odihnă" din Expo DACĂ user NU a marcat azi ca odihnă.
+      // Ascunde mesajul implicit "Azi e zi de odihnă" din Expo DACĂ planul de azi nu e odihna
       function ascundeOdihnaExpo() {
-        var ziAzi = new Date().getDay();
-        var userAMarcat = citeste(LS_ODIHNA).indexOf(ziAzi) !== -1;
+        var pAzi = planAzi();
+        var azilaOdihna = pAzi && pAzi.tip === 'odihna';
         var toate = document.querySelectorAll('*');
         for (var i = 0; i < toate.length; i++) {
           var e = toate[i];
@@ -1826,7 +1829,7 @@
           if (!/^Azi\s+e\s+zi\s+de\s+odihn/i.test(t) || t.length > 100) continue;
           var card = e;
           for (var j = 0; j < 4; j++) { if (card.parentElement) card = card.parentElement; }
-          if (userAMarcat) card.removeAttribute('data-forta-hide-odihna');
+          if (azilaOdihna) card.removeAttribute('data-forta-hide-odihna');
           else card.setAttribute('data-forta-hide-odihna', '1');
         }
       }
