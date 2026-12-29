@@ -129,11 +129,12 @@
         box-shadow: inset 0 0 0 2px rgba(198, 255, 44, 0.5);
         border-radius: 999px;
       }
-      /* Widget data și oră — colț dreapta sus, sub status bar. */
+      /* Widget data și oră — deasupra tab bar-ului, dreapta.
+         Poziționat jos ca să nu se suprapună cu header-ul FORȚĂ al app-ului. */
       #forta-datetime {
         position: fixed;
-        top: calc(env(safe-area-inset-top) + 6px);
-        right: 12px;
+        bottom: calc(64px + env(safe-area-inset-bottom) + 10px);
+        right: 10px;
         color: rgba(255, 255, 255, 0.55);
         font-size: 10px;
         font-family: system-ui, -apple-system, sans-serif;
@@ -142,12 +143,17 @@
         z-index: 5000;
         pointer-events: none;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        background: rgba(16, 17, 19, 0.6);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        padding: 4px 8px;
+        border-radius: 10px;
       }
       #forta-datetime .ora { font-weight: 700; color: #c6ff2c; font-size: 13px; letter-spacing: 0.02em; }
-      /* Cronometru antrenament — bară flotantă sus când e activ. */
+      /* Cronometru antrenament — bară flotantă sus când e activ, SUB header-ul app-ului. */
       #forta-timer {
         position: fixed;
-        top: calc(env(safe-area-inset-top) + 36px);
+        top: calc(env(safe-area-inset-top) + 72px);
         left: 50%;
         transform: translateX(-50%);
         background: rgba(16, 17, 19, 0.96);
@@ -193,11 +199,13 @@
         letter-spacing: 0.02em;
       }
       #forta-timer button:active { opacity: 0.8; }
-      /* Buton prezență — colț stânga sus. */
+      /* Buton prezență — deasupra tab bar-ului, stânga.
+         Poziționat jos ca să nu se suprapună cu header-ul FORȚĂ al app-ului. */
       #forta-prezenta {
         position: fixed;
-        top: calc(env(safe-area-inset-top) + 6px);
-        left: 12px;
+        bottom: calc(64px + env(safe-area-inset-bottom) + 8px);
+        left: 10px;
+        top: auto;
         background: linear-gradient(135deg, #c6ff2c, #a3d920);
         color: #101113;
         border: none;
