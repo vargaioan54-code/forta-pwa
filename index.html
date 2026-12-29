@@ -50,18 +50,21 @@
       #root > div > div > div {
         background-color: #101113 !important;
       }
-      /* Tab bar stil Instagram / Glassmorphism — pattern verificat de la
-         empire-ui.com/blog/glassmorphism-mobile-nav */
+      /* Tab bar stil Instagram. Valorile ajustabile live prin long-press (vezi JS mai jos). */
+      :root {
+        --bar-height: 64px;
+        --bar-bottom: 0px;
+      }
       [role="tablist"] {
         position: fixed !important;
-        bottom: 0 !important;
+        bottom: var(--bar-bottom) !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
         display: flex !important;
         justify-content: space-around !important;
         align-items: center !important;
-        height: 64px !important;
+        height: var(--bar-height) !important;
         padding-bottom: env(safe-area-inset-bottom) !important;
         background: rgba(10, 10, 20, 0.35) !important;
         -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -76,6 +79,32 @@
         will-change: transform;
         contain: paint layout;
       }
+      /* Panel de ajustare bară — apare la long-press pe bară. */
+      #bar-tuner {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(var(--bar-bottom) + var(--bar-height) + env(safe-area-inset-bottom) + 14px);
+        background: rgba(20, 22, 26, 0.95);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(198, 255, 44, 0.3);
+        border-radius: 14px;
+        padding: 12px 14px;
+        z-index: 9999;
+        color: #fff;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      #bar-tuner.open { display: block; }
+      #bar-tuner label { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+      #bar-tuner .lbl { width: 70px; color: #c6ff2c; font-weight: 600; }
+      #bar-tuner .val { width: 44px; text-align: right; color: #aaa; font-variant-numeric: tabular-nums; }
+      #bar-tuner input[type="range"] { flex: 1; accent-color: #c6ff2c; }
+      #bar-tuner .close { position: absolute; top: 6px; right: 10px; color: #888; font-size: 20px; cursor: pointer; background: none; border: none; }
+      #bar-tuner .hint { font-size: 11px; color: #777; margin-top: 4px; text-align: center; }
       /* Butoanele din tab bar: text mai mic, spaţiere corectă. */
       [role="tablist"] [role="tab"] {
         padding: 4px 0 !important;
@@ -127,6 +156,75 @@
     #ptr-spinner.spinning{animation:ptr-spin .8s linear infinite}
     @keyframes ptr-spin{to{transform:translate(-50%,10px) rotate(360deg)}}
   </style>
+  <script>
+    // Bar tuner: long-press 700ms pe tab bar → sliders live, save în localStorage.
+    (function () {
+      var LS_HEIGHT = 'forta_bar_height';
+      var LS_BOTTOM = 'forta_bar_bottom';
+      var root = document.documentElement;
+
+      function apply(h, b) {
+        root.style.setProperty('--bar-height', h + 'px');
+        root.style.setProperty('--bar-bottom', b + 'px');
+      }
+
+      // Restaurează la load.
+      var savedH = parseInt(localStorage.getItem(LS_HEIGHT) || '64', 10);
+      var savedB = parseInt(localStorage.getItem(LS_BOTTOM) || '0', 10);
+      apply(savedH, savedB);
+
+      var panel = null;
+      function creazăPanel() {
+        if (panel) return panel;
+        panel = document.createElement('div');
+        panel.id = 'bar-tuner';
+        panel.innerHTML =
+          '<button class="close" aria-label="Închide">×</button>' +
+          '<label><span class="lbl">Înălțime</span><input type="range" id="bt-h" min="44" max="110" step="1" value="' + savedH + '"><span class="val" id="bt-hv">' + savedH + '</span></label>' +
+          '<label><span class="lbl">Mai jos</span><input type="range" id="bt-b" min="-20" max="80" step="1" value="' + savedB + '"><span class="val" id="bt-bv">' + savedB + '</span></label>' +
+          '<div class="hint">Mişcă sliderele — se salvează automat</div>';
+        document.body.appendChild(panel);
+        panel.querySelector('.close').addEventListener('click', function () { panel.classList.remove('open'); });
+        var hIn = panel.querySelector('#bt-h'), hVal = panel.querySelector('#bt-hv');
+        var bIn = panel.querySelector('#bt-b'), bVal = panel.querySelector('#bt-bv');
+        function upd() {
+          var h = +hIn.value, b = +bIn.value;
+          apply(h, b); hVal.textContent = h; bVal.textContent = b;
+          localStorage.setItem(LS_HEIGHT, h); localStorage.setItem(LS_BOTTOM, b);
+        }
+        hIn.addEventListener('input', upd);
+        bIn.addEventListener('input', upd);
+        return panel;
+      }
+
+      function deschide() {
+        creazăPanel().classList.add('open');
+      }
+
+      // Delegare long-press pe orice tab bar din document (apare după onboarding).
+      var pressTimer = null, pressed = null;
+      document.addEventListener('touchstart', function (e) {
+        var target = e.target.closest('[role="tablist"]');
+        if (!target) return;
+        pressed = target;
+        pressTimer = setTimeout(function () {
+          if (navigator.vibrate) navigator.vibrate(30);
+          deschide();
+        }, 700);
+      }, { passive: true });
+      document.addEventListener('touchend', function () {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        pressed = null;
+      }, { passive: true });
+      document.addEventListener('touchmove', function () {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      }, { passive: true });
+      // Desktop fallback: dublu-click dreapta pe tab bar
+      document.addEventListener('contextmenu', function (e) {
+        if (e.target.closest('[role="tablist"]')) { e.preventDefault(); deschide(); }
+      });
+    })();
+  </script>
   <script>
     // Pull-to-refresh: tragi în jos de sus, dai drumul → reload.
     (function () {
