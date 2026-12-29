@@ -1580,7 +1580,8 @@
         function buildUrl() {
           var muschi = [];
           activi.forEach(function (g) { if (MAP_HUM[g]) MAP_HUM[g].forEach(function (mm) { muschi.push(mm); }); });
-          var muschiStr = muschi.length ? muschi.join(',') : 'none';
+          // Dacă n-avem muşchi aleşi → 'body' (figura fără marcaje). Altfel, lista muşchilor.
+          var muschiStr = muschi.length ? muschi.join(',') : 'body';
           var view = vedereCurenta === 'fata' ? 'front' : 'back';
           return 'https://humanome.co/muscle-map/picture/' + encodeURIComponent(muschiStr) + '.png?view=' + view + '&color=red&width=600';
         }
