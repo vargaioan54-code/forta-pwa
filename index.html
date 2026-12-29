@@ -12,7 +12,10 @@
         margin: 0;
         width: 100%;
         height: 100vh;
-        height: 100dvh;
+        /* svh = small viewport height = înălţimea când bara Safari e VIZIBILă.
+           Folosim asta (nu dvh) ca layout-ul să nu se schimbe dacă bara se ascunde
+           după un gesture — ex. după pull-to-refresh. */
+        height: 100svh;
         background-color: #101113;
         overflow: hidden;
       }
