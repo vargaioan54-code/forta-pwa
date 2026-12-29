@@ -603,8 +603,39 @@
       .fx-warmup-n { background: #c6ff2c; color: #101113; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
       .fx-warmup-t { flex: 1; font-size: 14px; }
       .fx-warmup-sec { color: rgba(198, 255, 44, 0.8); font-weight: 600; font-size: 12px; }
-      /* Model muşchi SVG */
-      .fx-musc-svg { width: 100%; max-width: 200px; margin: 0 auto; display: block; }
+      /* Model muşchi SVG — figura anatomică cu grupe click-abile (roşu când selectate) */
+      .fx-anatomy-wrap {
+        display: flex; gap: 10px; justify-content: center;
+        padding: 10px 0;
+      }
+      .fx-anatomy {
+        width: 48%;
+        max-width: 180px;
+        display: block;
+      }
+      .fx-anatomy-lbl {
+        text-align: center; font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 6px; font-weight: 600;
+      }
+      .fx-anatomy .mu, .fx-musc-svg .muşchi {
+        fill: rgba(200, 210, 220, 0.35);
+        stroke: rgba(0, 0, 0, 0.4);
+        stroke-width: 0.7;
+        transition: fill 0.25s, filter 0.25s;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .fx-anatomy .mu.activ {
+        fill: #e63946;
+        filter: drop-shadow(0 0 4px rgba(230, 57, 70, 0.6));
+      }
+      .fx-anatomy .contur {
+        fill: rgba(240, 245, 250, 0.08);
+        stroke: rgba(255, 255, 255, 0.4);
+        stroke-width: 0.8;
+        pointer-events: none;
+      }
       .fx-musc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
       .fx-musc-chip {
         padding: 5px 10px; background: rgba(255, 255, 255, 0.08);
@@ -612,9 +643,9 @@
         border-radius: 999px; font-size: 11px; cursor: pointer;
         color: rgba(255, 255, 255, 0.7); font-family: inherit;
       }
-      .fx-musc-chip.activ { background: rgba(198, 255, 44, 0.2); border-color: #c6ff2c; color: #c6ff2c; }
-      .fx-musc-svg .muşchi { fill: rgba(255, 255, 255, 0.12); stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; transition: fill 0.2s; }
-      .fx-musc-svg .muşchi.activ { fill: #c6ff2c; stroke: #c6ff2c; }
+      .fx-musc-chip.activ { background: rgba(230, 57, 70, 0.25); border-color: #e63946; color: #ff6b74; }
+      .fx-musc-svg { width: 100%; max-width: 200px; margin: 0 auto; display: block; }
+      .fx-musc-svg .muşchi.activ { fill: #e63946; filter: drop-shadow(0 0 4px rgba(230, 57, 70, 0.6)); }
       /* Note în modal (reutilizez din vechiul Notite) */
       .fx-nota {
         background: rgba(255, 255, 255, 0.05); border-radius: 10px;
@@ -1132,6 +1163,8 @@
         biceps:   ['Flexii cu bara', 'Flexii cu gantere', 'Flexii la aparat', 'Hammer curls', 'Preacher curls', 'Flexii concentrație'],
         triceps:  ['Dips pe paralele', 'Extensii la scripete', 'Extensii deasupra capului', 'Kickbacks', 'Împins cu priză îngustă', 'Skull crushers'],
         abdomen:  ['Abdomene clasice', 'Plank', 'Russian twists', 'Leg raises', 'Mountain climbers', 'Crunch la aparat'],
+        fesieri:  ['Hip thrust', 'Glute bridge', 'Deadlift românesc', 'Cable kickback', 'Donkey kicks', 'Sumo squat'],
+        antebrat: ['Wrist curls', 'Reverse wrist curls', 'Farmer walk', 'Deadhang', 'Grip trainer', 'Reverse curl'],
         cardio:   ['Alergare 10 min', 'Jumping jacks 3x1min', 'Burpees 3x10', 'Sărit coardă 5 min', 'Mountain climbers 3x30s', 'Bicicletat']
       };
 
@@ -1356,50 +1389,122 @@
       function deschidePlanZi(zi) {
         var plan = planCurent();
         var existent = plan[zi];
-        var ICOANE = { piept: '💪', spate: '🧍‍♂️', umeri: '🏋️', picioare: '🦵', biceps: '💪', triceps: '💥', abdomen: '🔥', cardio: '🏃' };
-        // Grid cu TOATE grupele + Odihnă (+ Șterge dacă există plan)
-        var html = '<div style="font-size:13px;color:rgba(255,255,255,0.65);margin-bottom:12px;">Apasă pe grupa pe care vrei s-o lucrezi:</div><div class="fx-grid">';
-        Object.keys(EXERCITII).forEach(function (g) {
-          var activ = existent && existent.tip === 'auto-' + g;
-          html += '<div class="fx-card" data-g="' + g + '"' + (activ ? ' style="border-color:#c6ff2c;background:rgba(198,255,44,0.1);"' : '') + '>' +
-            '<div class="fx-card-ic">' + (ICOANE[g] || '💪') + '</div>' +
-            '<div class="fx-card-t">' + g.charAt(0).toUpperCase() + g.slice(1) + '</div>' +
-            '<div class="fx-card-s">' + EXERCITII[g].length + ' exerciții</div>' +
-          '</div>';
-        });
-        var odihnaActiv = existent && existent.tip === 'odihna';
-        html += '<div class="fx-card" data-g="__odihna"' + (odihnaActiv ? ' style="border-color:#c6ff2c;background:rgba(198,255,44,0.1);"' : '') + '>' +
-          '<div class="fx-card-ic">🌙</div>' +
-          '<div class="fx-card-t">Odihnă</div>' +
-          '<div class="fx-card-s">Zi fără sală</div>' +
-        '</div>';
-        if (existent) {
-          html += '<div class="fx-card" data-g="__sterge" style="border-color:rgba(255,85,85,0.3);">' +
-            '<div class="fx-card-ic">🗑️</div>' +
-            '<div class="fx-card-t" style="color:#ff8080;">Șterge plan</div>' +
-            '<div class="fx-card-s">Scoate planul</div>' +
-          '</div>';
+        var activi = new Set();
+        // Dacă planul existent are mai multe grupe, recuperez-le
+        if (existent && existent.grupe) existent.grupe.forEach(function (g) { activi.add(g); });
+        else if (existent && /^auto-/.test(existent.tip)) activi.add(existent.tip.replace('auto-', ''));
+        var esteOdihna = existent && existent.tip === 'odihna';
+
+        // Figuri anatomice (față + spate) cu muschi click-abili
+        function svgFata() {
+          return '<svg class="fx-anatomy" viewBox="0 0 160 340" xmlns="http://www.w3.org/2000/svg">' +
+            // Contur corp
+            '<path class="contur" d="M80 10 Q68 10 62 22 Q58 32 60 44 L55 48 Q48 50 44 56 L40 70 Q36 85 42 100 L50 112 Q52 130 50 150 L48 180 Q45 210 50 250 L52 290 Q50 320 56 332 L68 330 L72 290 L75 240 L80 230 L85 240 L88 290 L92 330 L104 332 Q110 320 108 290 L110 250 Q115 210 112 180 L110 150 Q108 130 110 112 L118 100 Q124 85 120 70 L116 56 Q112 50 105 48 L100 44 Q102 32 98 22 Q92 10 80 10 Z"/>' +
+            // Umeri
+            '<path class="mu" data-g="umeri" d="M55 48 Q42 52 38 70 L48 72 Q54 58 60 50 Z"/>' +
+            '<path class="mu" data-g="umeri" d="M105 48 Q118 52 122 70 L112 72 Q106 58 100 50 Z"/>' +
+            // Piept
+            '<path class="mu" data-g="piept" d="M60 50 Q70 56 80 58 L80 95 Q68 98 56 92 Q54 72 60 50 Z"/>' +
+            '<path class="mu" data-g="piept" d="M100 50 Q90 56 80 58 L80 95 Q92 98 104 92 Q106 72 100 50 Z"/>' +
+            // Biceps
+            '<path class="mu" data-g="biceps" d="M42 70 Q36 90 40 115 L52 115 Q54 90 50 72 Z"/>' +
+            '<path class="mu" data-g="biceps" d="M118 70 Q124 90 120 115 L108 115 Q106 90 110 72 Z"/>' +
+            // Antebrațe
+            '<path class="mu" data-g="antebrat" d="M40 115 Q36 140 40 165 L52 164 Q54 140 52 115 Z"/>' +
+            '<path class="mu" data-g="antebrat" d="M120 115 Q124 140 120 165 L108 164 Q106 140 108 115 Z"/>' +
+            // Abdomen (6-pack stilizat)
+            '<path class="mu" data-g="abdomen" d="M66 100 L94 100 L94 155 L66 155 Z"/>' +
+            // Cvadriceps / coapse
+            '<path class="mu" data-g="picioare" d="M58 168 Q54 220 60 260 L74 260 Q78 215 76 168 Z"/>' +
+            '<path class="mu" data-g="picioare" d="M102 168 Q106 220 100 260 L86 260 Q82 215 84 168 Z"/>' +
+            // Gambe
+            '<path class="mu" data-g="picioare" d="M60 262 Q56 295 62 325 L73 325 Q76 295 74 262 Z"/>' +
+            '<path class="mu" data-g="picioare" d="M100 262 Q104 295 98 325 L87 325 Q84 295 86 262 Z"/>' +
+          '</svg>' + '<div class="fx-anatomy-lbl">Față</div>';
         }
-        html += '</div>';
-        var m = creeazaModal('📅', 'Plan pentru ' + zi, html);
-        m.el.querySelectorAll('.fx-card').forEach(function (c) {
-          c.addEventListener('click', function () {
+        function svgSpate() {
+          return '<svg class="fx-anatomy" viewBox="0 0 160 340" xmlns="http://www.w3.org/2000/svg">' +
+            '<path class="contur" d="M80 10 Q68 10 62 22 Q58 32 60 44 L55 48 Q48 50 44 56 L40 70 Q36 85 42 100 L50 112 Q52 130 50 150 L48 180 Q45 210 50 250 L52 290 Q50 320 56 332 L68 330 L72 290 L75 240 L80 230 L85 240 L88 290 L92 330 L104 332 Q110 320 108 290 L110 250 Q115 210 112 180 L110 150 Q108 130 110 112 L118 100 Q124 85 120 70 L116 56 Q112 50 105 48 L100 44 Q102 32 98 22 Q92 10 80 10 Z"/>' +
+            // Spate superior (trap + lat)
+            '<path class="mu" data-g="spate" d="M55 50 Q66 56 80 58 L80 110 Q66 114 56 108 Q50 90 55 50 Z"/>' +
+            '<path class="mu" data-g="spate" d="M105 50 Q94 56 80 58 L80 110 Q94 114 104 108 Q110 90 105 50 Z"/>' +
+            // Spate mijloc / lombar
+            '<path class="mu" data-g="spate" d="M66 112 L94 112 L94 155 L66 155 Z"/>' +
+            // Triceps
+            '<path class="mu" data-g="triceps" d="M42 72 Q36 90 40 115 L52 115 Q54 90 50 72 Z"/>' +
+            '<path class="mu" data-g="triceps" d="M118 72 Q124 90 120 115 L108 115 Q106 90 110 72 Z"/>' +
+            // Umeri (post deltoid)
+            '<path class="mu" data-g="umeri" d="M55 48 Q42 52 38 70 L48 72 Q54 58 60 50 Z"/>' +
+            '<path class="mu" data-g="umeri" d="M105 48 Q118 52 122 70 L112 72 Q106 58 100 50 Z"/>' +
+            // Fesieri
+            '<path class="mu" data-g="fesieri" d="M58 155 Q54 180 62 195 L78 195 L80 155 Z"/>' +
+            '<path class="mu" data-g="fesieri" d="M102 155 Q106 180 98 195 L82 195 L80 155 Z"/>' +
+            // Ischio (hamstrings) — picioare spate
+            '<path class="mu" data-g="picioare" d="M58 198 Q54 240 60 260 L74 260 Q78 235 76 198 Z"/>' +
+            '<path class="mu" data-g="picioare" d="M102 198 Q106 240 100 260 L86 260 Q82 235 84 198 Z"/>' +
+            // Gambe spate
+            '<path class="mu" data-g="picioare" d="M60 262 Q56 295 62 325 L73 325 Q76 295 74 262 Z"/>' +
+            '<path class="mu" data-g="picioare" d="M100 262 Q104 295 98 325 L87 325 Q84 295 86 262 Z"/>' +
+          '</svg>' + '<div class="fx-anatomy-lbl">Spate</div>';
+        }
+
+        var html = '<div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px;text-align:center;">Apasă pe muşchii pe care vrei să-i lucrezi</div>' +
+          '<div class="fx-anatomy-wrap">' +
+            '<div style="flex:1;">' + svgFata() + '</div>' +
+            '<div style="flex:1;">' + svgSpate() + '</div>' +
+          '</div>' +
+          '<div class="fx-musc-chips" id="fx-anat-sel"></div>' +
+          '<div style="margin-top:14px;display:flex;gap:8px;">' +
+            '<button type="button" class="fx-btn secondary" id="fx-anat-odihna">🌙 Odihnă</button>' +
+            (existent ? '<button type="button" class="fx-btn secondary" id="fx-anat-sterge" style="color:#ff8080;">🗑️ Șterge</button>' : '') +
+          '</div>';
+
+        var m = creeazaModal('📅', 'Plan pentru ' + zi, html,
+          '<button type="button" class="fx-btn" id="fx-anat-ok">Salvează plan</button>'
+        );
+
+        function renderSel() {
+          var chips = Array.from(activi).map(function (g) {
+            return '<span class="fx-musc-chip activ">' + g.charAt(0).toUpperCase() + g.slice(1) + '</span>';
+          }).join('');
+          m.el.querySelector('#fx-anat-sel').innerHTML = chips || '<span style="font-size:11px;color:rgba(255,255,255,0.4);">Încă niciun muşchi ales</span>';
+          m.el.querySelectorAll('.mu').forEach(function (p) {
+            if (activi.has(p.getAttribute('data-g'))) p.classList.add('activ');
+            else p.classList.remove('activ');
+          });
+        }
+
+        m.el.querySelectorAll('.mu').forEach(function (p) {
+          p.addEventListener('click', function () {
             var g = this.getAttribute('data-g');
-            var p = planCurent();
-            if (g === '__sterge') {
-              delete p[zi];
-            } else if (g === '__odihna') {
-              p[zi] = { tip: 'odihna', exercitii: [], data: new Date().toISOString() };
-            } else {
-              var sel = EXERCITII[g].map(function (ex) { return { ex: ex, grupa: g }; });
-              p[zi] = { tip: 'auto-' + g, exercitii: sel, data: new Date().toISOString() };
-            }
-            salveazaPlan(p);
-            m.inchide();
-            renderPlanner();
-            vib(15);
+            if (activi.has(g)) activi.delete(g); else activi.add(g);
+            renderSel(); vib(8);
           });
         });
+
+        m.el.querySelector('#fx-anat-odihna').addEventListener('click', function () {
+          var p = planCurent();
+          p[zi] = { tip: 'odihna', grupe: [], exercitii: [], data: new Date().toISOString() };
+          salveazaPlan(p); m.inchide(); renderPlanner(); vib(15);
+        });
+        if (existent) {
+          m.el.querySelector('#fx-anat-sterge').addEventListener('click', function () {
+            var p = planCurent(); delete p[zi]; salveazaPlan(p); m.inchide(); renderPlanner(); vib(10);
+          });
+        }
+        m.el.querySelector('#fx-anat-ok').addEventListener('click', function () {
+          var grupe = Array.from(activi);
+          if (!grupe.length) { vib([60, 40, 60]); return; }
+          var exercitii = [];
+          grupe.forEach(function (g) {
+            if (EXERCITII[g]) EXERCITII[g].forEach(function (ex) { exercitii.push({ ex: ex, grupa: g }); });
+          });
+          var p = planCurent();
+          p[zi] = { tip: grupe.length === 1 ? 'auto-' + grupe[0] : 'multi', grupe: grupe, exercitii: exercitii, data: new Date().toISOString() };
+          salveazaPlan(p); m.inchide(); renderPlanner(); vib(20);
+        });
+
+        renderSel();
       }
 
       function planZiManual(zi) {
@@ -1565,7 +1670,9 @@
           'biceps':   { urmator: 'triceps, spate sau abdomen', evita: 'alt exercițiu greu de biceps' },
           'triceps':  { urmator: 'biceps, piept uşor sau umeri', evita: 'alt exercițiu greu de triceps' },
           'abdomen':  { urmator: 'cardio uşor sau stretch', evita: 'picioare grele' },
-          'cardio':   { urmator: 'stretching sau odihnă', evita: 'alt antrenament greu azi' }
+          'cardio':   { urmator: 'stretching sau odihnă', evita: 'alt antrenament greu azi' },
+        'fesieri':  { urmator: 'abdomen, brațe sau odihnă', evita: 'picioare grele' },
+        'antebrat': { urmator: 'biceps, umeri sau cardio uşor', evita: 'alt exercițiu greu de brațe' }
         };
         var opt = Object.keys(dupa).map(function (k) {
           return '<option value="' + k + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</option>';
