@@ -129,6 +129,70 @@
         box-shadow: inset 0 0 0 2px rgba(198, 255, 44, 0.5);
         border-radius: 999px;
       }
+      /* Widget data și oră — colț dreapta sus, sub status bar. */
+      #forta-datetime {
+        position: fixed;
+        top: calc(env(safe-area-inset-top) + 6px);
+        right: 12px;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 10px;
+        font-family: system-ui, -apple-system, sans-serif;
+        text-align: right;
+        line-height: 1.15;
+        z-index: 5000;
+        pointer-events: none;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      }
+      #forta-datetime .ora { font-weight: 700; color: #c6ff2c; font-size: 13px; letter-spacing: 0.02em; }
+      /* Cronometru antrenament — bară flotantă sus când e activ. */
+      #forta-timer {
+        position: fixed;
+        top: calc(env(safe-area-inset-top) + 36px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(16, 17, 19, 0.96);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 2px solid #c6ff2c;
+        border-radius: 28px;
+        padding: 6px 8px 6px 14px;
+        z-index: 8000;
+        color: white;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(198, 255, 44, 0.25);
+      }
+      #forta-timer.active { display: flex; }
+      #forta-timer .lbl {
+        font-size: 9px;
+        color: #c6ff2c;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        line-height: 1;
+      }
+      #forta-timer .time {
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        margin-top: 2px;
+      }
+      #forta-timer .col { display: flex; flex-direction: column; align-items: flex-start; }
+      #forta-timer button {
+        background: #c6ff2c;
+        color: #101113;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 18px;
+        font-weight: 700;
+        font-size: 11px;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+      }
+      #forta-timer button:active { opacity: 0.8; }
       /* NU mai adaug padding-bottom automat pe containere — strica layout-ul.
          Dacă ultimul conținut e acoperit de bară, utilizatorul scrolează. */
       /* Primul child din #root e containerul principal Expo — adaug padding-top
@@ -171,6 +235,114 @@
     #ptr-spinner.spinning{animation:ptr-spin .8s linear infinite}
     @keyframes ptr-spin{to{transform:translate(-50%,10px) rotate(360deg)}}
   </style>
+  <script>
+    // Widget data + oră (colț dreapta sus).
+    (function () {
+      var w = document.createElement('div');
+      w.id = 'forta-datetime';
+      document.body.appendChild(w);
+      var ZILE = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
+      var LUNI = ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Noi', 'Dec'];
+      function update() {
+        var n = new Date();
+        var hh = String(n.getHours()).padStart(2, '0');
+        var mm = String(n.getMinutes()).padStart(2, '0');
+        var data = ZILE[n.getDay()] + ', ' + n.getDate() + ' ' + LUNI[n.getMonth()];
+        w.innerHTML = '<div class="ora">' + hh + ':' + mm + '</div><div>' + data + '</div>';
+      }
+      update();
+      setInterval(update, 15000);
+    })();
+
+    // Cronometru antrenament: pornire automată la click pe "Începe antrenamentul" /
+    // "Antrenament liber". Oprire manuală cu butonul din badge. Istoricul salvat local.
+    (function () {
+      var LS_SESIUNI = 'forta_sesiuni_antrenament';
+      var LS_ACTIV = 'forta_timer_activ'; // persistă dacă user închide app-ul în timpul antrenamentului
+      var startMs = null;
+      var iv = null;
+      var badge = null;
+
+      function citeste(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+      function sesiuni() { return citeste(LS_SESIUNI) || []; }
+      function fmt(sec) {
+        var h = Math.floor(sec / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        var s = sec % 60;
+        return (h > 0 ? String(h).padStart(2, '0') + ':' : '') +
+               String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function build() {
+        if (badge) return;
+        badge = document.createElement('div');
+        badge.id = 'forta-timer';
+        badge.innerHTML =
+          '<div class="col"><div class="lbl">Antrenament</div><div class="time">00:00</div></div>' +
+          '<button type="button">Opreşte</button>';
+        document.body.appendChild(badge);
+        badge.querySelector('button').addEventListener('click', function (e) {
+          e.stopPropagation(); e.preventDefault(); stop();
+        }, true);
+      }
+
+      function tick() {
+        if (!startMs || !badge) return;
+        var sec = Math.floor((Date.now() - startMs) / 1000);
+        badge.querySelector('.time').textContent = fmt(sec);
+      }
+
+      function start() {
+        if (startMs) return;
+        startMs = Date.now();
+        localStorage.setItem(LS_ACTIV, String(startMs));
+        build();
+        badge.classList.add('active');
+        tick();
+        iv = setInterval(tick, 1000);
+        if (navigator.vibrate) navigator.vibrate(20);
+      }
+
+      function stop() {
+        if (!startMs) return;
+        var sec = Math.floor((Date.now() - startMs) / 1000);
+        clearInterval(iv); iv = null;
+        if (sec >= 10) {
+          var arr = sesiuni();
+          arr.push({ inceput: new Date(startMs).toISOString(), durataSec: sec });
+          localStorage.setItem(LS_SESIUNI, JSON.stringify(arr));
+        }
+        startMs = null;
+        localStorage.removeItem(LS_ACTIV);
+        if (badge) badge.classList.remove('active');
+        if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+      }
+
+      // Restaurare după reload: dacă user a plecat din app, continuăm de unde am rămas
+      var activ = localStorage.getItem(LS_ACTIV);
+      if (activ && !isNaN(+activ)) {
+        startMs = +activ;
+        build();
+        badge.classList.add('active');
+        tick();
+        iv = setInterval(tick, 1000);
+      }
+
+      // Detectez click pe butoanele care încep antrenamentul (text match)
+      document.addEventListener('click', function (e) {
+        if (startMs) return; // deja activ
+        var el = e.target;
+        for (var i = 0; i < 5 && el; i++) {
+          var txt = (el.textContent || '').toLowerCase();
+          if (txt.length < 80 && /începe antrenament|antrenament liber|începe sesiune/i.test(txt)) {
+            setTimeout(start, 250);
+            return;
+          }
+          el = el.parentElement;
+        }
+      }, true);
+    })();
+  </script>
   <script>
     // Overlay calendar "zile de sală": click pe o zi din calendarul de Acasă →
     // marchează cu accent verde și salvează în localStorage ca ziua săptămânii.
