@@ -860,7 +860,10 @@
           var txt = (el.textContent || '').toLowerCase();
           if (txt.length < 80 && /începe antrenament|antrenament liber|începe sesiune/i.test(txt)) {
             setTimeout(function () {
-              if (typeof window.__fortaWarmup === 'function') {
+              if (typeof window.__fortaAlege === 'function') {
+                // Mai întâi: alege antrenamentul → apoi warm-up → apoi cronometru
+                window.__fortaAlege(start);
+              } else if (typeof window.__fortaWarmup === 'function') {
                 window.__fortaWarmup({ prealabil: true, onStart: start });
               } else {
                 start();
@@ -1037,6 +1040,124 @@
       window.__fortaWarmup = deschideWarmup;
       window.__fortaPauza = deschidePauza;
       window.__fortaRecomandari = deschideRecomandari;
+
+      // ======= ALEGE ANTRENAMENT (manual sau automat pe grupă) =========
+      var EXERCITII = {
+        piept:    ['Împins din culcat (bench press)', 'Împins la aparat', 'Flotări', 'Fluturări cu gantere', 'Dips pe paralele', 'Împins înclinat'],
+        spate:    ['Tras la scripete (lat pull-down)', 'Tras cu bara (barbell row)', 'Pull-ups', 'Hiperextensii', 'Deadlift', 'Tras cu gantera'],
+        umeri:    ['Împins deasupra capului', 'Ridicări laterale', 'Ridicări frontale', 'Fluturări îndoite', 'Rotații externe', 'Face pulls'],
+        picioare: ['Genuflexiuni (squats)', 'Fandări (lunges)', 'Împins picioare (leg press)', 'Ridicări gambe', 'Leg curls', 'Leg extensions'],
+        biceps:   ['Flexii cu bara', 'Flexii cu gantere', 'Flexii la aparat', 'Hammer curls', 'Preacher curls', 'Flexii concentrație'],
+        triceps:  ['Dips pe paralele', 'Extensii la scripete', 'Extensii deasupra capului', 'Kickbacks', 'Împins cu priză îngustă', 'Skull crushers'],
+        abdomen:  ['Abdomene clasice', 'Plank', 'Russian twists', 'Leg raises', 'Mountain climbers', 'Crunch la aparat'],
+        cardio:   ['Alergare 10 min', 'Jumping jacks 3x1min', 'Burpees 3x10', 'Sărit coardă 5 min', 'Mountain climbers 3x30s', 'Bicicletat']
+      };
+
+      function deschideAlege(onStart) {
+        var cards =
+          '<div class="fx-grid">' +
+            '<div class="fx-card" id="fx-alege-eu"><div class="fx-card-ic">🎯</div><div class="fx-card-t">Aleg eu</div><div class="fx-card-s">Bifez exercițiile</div></div>' +
+            '<div class="fx-card" id="fx-alege-auto"><div class="fx-card-ic">✨</div><div class="fx-card-t">Automat</div><div class="fx-card-s">După grupa aleasă</div></div>' +
+          '</div>';
+        var m = creeazaModal('💪', 'Antrenamentul de azi', cards);
+        m.el.querySelector('#fx-alege-eu').addEventListener('click', function () {
+          m.inchide(); setTimeout(function () { deschideManual(onStart); }, 220);
+        });
+        m.el.querySelector('#fx-alege-auto').addEventListener('click', function () {
+          m.inchide(); setTimeout(function () { deschideAuto(onStart); }, 220);
+        });
+      }
+
+      function deschideManual(onStart) {
+        var html = '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">Bifează exercițiile pe care le vei face</div>';
+        Object.keys(EXERCITII).forEach(function (grupa) {
+          html += '<div style="margin-top:12px;"><div style="color:#c6ff2c;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">' + grupa + '</div>';
+          EXERCITII[grupa].forEach(function (ex) {
+            html += '<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:4px;cursor:pointer;font-size:13px;">' +
+              '<input type="checkbox" class="fx-ex-chk" data-ex="' + escapeHtml(ex) + '" data-g="' + grupa + '" style="accent-color:#c6ff2c;width:18px;height:18px;flex-shrink:0;">' +
+              '<span>' + escapeHtml(ex) + '</span></label>';
+          });
+          html += '</div>';
+        });
+        var m = creeazaModal('🎯', 'Alege exercițiile', html,
+          '<button class="fx-btn secondary" id="fx-man-anuleaza" type="button">Înapoi</button>' +
+          '<button class="fx-btn" id="fx-man-ok" type="button">Gata (<span id="fx-man-nr">0</span>)</button>'
+        );
+        var nrEl = m.el.querySelector('#fx-man-nr');
+        function nr() {
+          var n = m.el.querySelectorAll('.fx-ex-chk:checked').length;
+          nrEl.textContent = n;
+        }
+        m.el.querySelectorAll('.fx-ex-chk').forEach(function (c) {
+          c.addEventListener('change', nr);
+        });
+        m.el.querySelector('#fx-man-anuleaza').addEventListener('click', function () {
+          m.inchide(); setTimeout(function () { deschideAlege(onStart); }, 220);
+        });
+        m.el.querySelector('#fx-man-ok').addEventListener('click', function () {
+          var sel = Array.prototype.map.call(m.el.querySelectorAll('.fx-ex-chk:checked'), function (c) {
+            return { ex: c.getAttribute('data-ex'), grupa: c.getAttribute('data-g') };
+          });
+          if (!sel.length) { vib([60, 40, 60]); return; }
+          salveazaAntrenament({ tip: 'manual', exercitii: sel });
+          m.inchide();
+          setTimeout(function () { aratareAntrenament(sel, onStart); }, 220);
+        });
+      }
+
+      function deschideAuto(onStart) {
+        var html = '<div style="font-size:13px;margin-bottom:12px;">Ce grupă vrei să lucrezi azi?</div><div class="fx-grid">';
+        Object.keys(EXERCITII).forEach(function (g) {
+          var ic = { piept:'💪', spate:'🧍‍♂️', umeri:'🏋️', picioare:'🦵', biceps:'💪', triceps:'💥', abdomen:'🔥', cardio:'🏃' }[g] || '💪';
+          html += '<div class="fx-card" data-g="' + g + '"><div class="fx-card-ic">' + ic + '</div><div class="fx-card-t">' + g.charAt(0).toUpperCase() + g.slice(1) + '</div><div class="fx-card-s">' + EXERCITII[g].length + ' exerciții</div></div>';
+        });
+        html += '</div>';
+        var m = creeazaModal('✨', 'Antrenament automat', html,
+          '<button class="fx-btn secondary" type="button" id="fx-auto-back">Înapoi</button>'
+        );
+        m.el.querySelector('#fx-auto-back').addEventListener('click', function () {
+          m.inchide(); setTimeout(function () { deschideAlege(onStart); }, 220);
+        });
+        m.el.querySelectorAll('.fx-card[data-g]').forEach(function (c) {
+          c.addEventListener('click', function () {
+            var g = this.getAttribute('data-g');
+            var sel = EXERCITII[g].map(function (ex) { return { ex: ex, grupa: g }; });
+            salveazaAntrenament({ tip: 'auto-' + g, exercitii: sel });
+            m.inchide();
+            setTimeout(function () { aratareAntrenament(sel, onStart); }, 220);
+          });
+        });
+      }
+
+      function aratareAntrenament(sel, onStart) {
+        var html = '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">' + sel.length + ' exerciții pregătite pentru azi</div>';
+        sel.forEach(function (x, i) {
+          html += '<div class="fx-warmup-ex"><div class="fx-warmup-n">' + (i + 1) + '</div><div class="fx-warmup-t">' + escapeHtml(x.ex) + '</div><div class="fx-warmup-sec">' + x.grupa + '</div></div>';
+        });
+        var m = creeazaModal('📋', 'Antrenamentul tău', html,
+          '<button class="fx-btn secondary" type="button" id="fx-prev-back">Înapoi</button>' +
+          '<button class="fx-btn" type="button" id="fx-prev-go">🔥 Către warm-up</button>'
+        );
+        m.el.querySelector('#fx-prev-back').addEventListener('click', function () {
+          m.inchide(); setTimeout(function () { deschideAlege(onStart); }, 220);
+        });
+        m.el.querySelector('#fx-prev-go').addEventListener('click', function () {
+          m.inchide();
+          setTimeout(function () {
+            if (typeof window.__fortaWarmup === 'function') {
+              window.__fortaWarmup({ prealabil: true, onStart: onStart });
+            } else if (typeof onStart === 'function') { onStart(); }
+          }, 220);
+          vib(20);
+        });
+      }
+
+      function salveazaAntrenament(plan) {
+        plan.data = new Date().toISOString();
+        localStorage.setItem('forta_antrenament_azi', JSON.stringify(plan));
+      }
+
+      window.__fortaAlege = deschideAlege;
 
       // ======= 4. PAUZĂ ================================================
       function deschidePauza() {
