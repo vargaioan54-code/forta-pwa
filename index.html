@@ -820,15 +820,25 @@
         if (!startMs) return;
         var sec = Math.floor((Date.now() - startMs) / 1000);
         clearInterval(iv); iv = null;
+        var salvat = false;
         if (sec >= 10) {
           var arr = sesiuni();
           arr.push({ inceput: new Date(startMs).toISOString(), durataSec: sec });
           localStorage.setItem(LS_SESIUNI, JSON.stringify(arr));
+          salvat = true;
         }
         startMs = null;
         localStorage.removeItem(LS_ACTIV);
         if (badge) badge.classList.remove('active');
         if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+        // După antrenament → arată recomandări automat
+        if (salvat) {
+          setTimeout(function () {
+            if (typeof window.__fortaRecomandari === 'function') {
+              window.__fortaRecomandari({ dupaAntrenament: true, durataMin: Math.round(sec / 60) });
+            }
+          }, 600);
+        }
       }
 
       // Restaurare după reload: dacă user a plecat din app, continuăm de unde am rămas
@@ -1026,6 +1036,7 @@
       }
       window.__fortaWarmup = deschideWarmup;
       window.__fortaPauza = deschidePauza;
+      window.__fortaRecomandari = deschideRecomandari;
 
       // ======= 4. PAUZĂ ================================================
       function deschidePauza() {
@@ -1097,7 +1108,8 @@
       }
 
       // ======= 6. RECOMANDĂRI DUPĂ EXERCIȚIU ============================
-      function deschideRecomandari() {
+      function deschideRecomandari(opts) {
+        opts = opts || {};
         var dupa = {
           'piept':    { urmator: 'spate, triceps sau cardio uşor', evita: 'alt exercițiu greu de piept' },
           'spate':    { urmator: 'piept, biceps sau stretch', evita: 'alt exercițiu greu de spate' },
@@ -1111,8 +1123,12 @@
         var opt = Object.keys(dupa).map(function (k) {
           return '<option value="' + k + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</option>';
         }).join('');
-        var m = creeazaModal('💪', 'Recomandări',
-          '<div style="font-size:13px;margin-bottom:8px;">Ce grupă ai lucrat acum?</div>' +
+        var titlu = opts.dupaAntrenament ? 'Antrenament terminat! 💪' : 'Recomandări';
+        var subtitlu = opts.dupaAntrenament
+          ? '<div class="fx-bpm-zone" style="margin-bottom:12px;"><div class="fx-bpm-nr" style="font-size:28px;">' + (opts.durataMin || 0) + ' min</div><div class="fx-bpm-lbl">durată sesiune</div></div><div style="font-size:13px;margin-bottom:8px;">Ce grupă ai lucrat?</div>'
+          : '<div style="font-size:13px;margin-bottom:8px;">Ce grupă ai lucrat acum?</div>';
+        var m = creeazaModal(opts.dupaAntrenament ? '🎉' : '💪', titlu,
+          subtitlu +
           '<select class="fx-select" id="fx-rec-sel">' + opt + '</select>' +
           '<div id="fx-rec-out" style="margin-top:14px;"></div>'
         );
