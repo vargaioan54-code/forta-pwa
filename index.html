@@ -50,26 +50,31 @@
       #root > div > div > div {
         background-color: #101113 !important;
       }
-      /* Tab bar stil Instagram: full-width lipit jos, flat (fără colţuri rotunjite),
-         semi-transparent cu blur, linie subtilă de separare sus. */
+      /* Tab bar stil Instagram / Glassmorphism — pattern verificat de la
+         empire-ui.com/blog/glassmorphism-mobile-nav */
       [role="tablist"] {
-        position: absolute !important;
+        position: fixed !important;
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        border-radius: 0 !important;
-        background: rgba(16, 17, 19, 0.75) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(180%);
-        backdrop-filter: blur(24px) saturate(180%);
+        display: flex !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        height: 64px !important;
+        padding-bottom: env(safe-area-inset-bottom) !important;
+        background: rgba(10, 10, 20, 0.35) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        backdrop-filter: blur(20px) saturate(160%);
         border: none !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
-        padding: 6px 0 calc(env(safe-area-inset-bottom) + 4px) 0 !important;
-        box-sizing: border-box !important;
-        height: auto !important;
-        min-height: 50px !important;
+        z-index: 100 !important;
+        box-sizing: content-box !important;
         overflow: visible !important;
+        will-change: transform;
+        contain: paint layout;
       }
       /* Butoanele din tab bar: text mai mic, spaţiere corectă. */
       [role="tablist"] [role="tab"] {
