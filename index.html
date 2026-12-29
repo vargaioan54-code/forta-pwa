@@ -50,25 +50,25 @@
       #root > div > div > div {
         background-color: #101113 !important;
       }
-      /* Safe-area iOS: padding pe header. */
-      /* Tab bar "pill plutitor" stil Threads/TikTok: desprins de margini,
-         rotunjit peste tot, blur în spate, umbră subtilă, deasupra home indicator. */
+      /* Tab bar stil Instagram: full-width lipit jos, flat (fără colţuri rotunjite),
+         semi-transparent cu blur, linie subtilă de separare sus. */
       [role="tablist"] {
         position: absolute !important;
-        bottom: max(env(safe-area-inset-bottom), 2px) !important;
-        left: 8px !important;
-        right: 8px !important;
-        width: auto !important;
-        border-radius: 22px !important;
-        background: rgba(26, 28, 31, 0.88) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        backdrop-filter: blur(22px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
-        padding: 4px 2px !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+        background: rgba(16, 17, 19, 0.75) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        backdrop-filter: blur(24px) saturate(180%);
+        border: none !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
+        padding: 6px 0 calc(env(safe-area-inset-bottom) + 4px) 0 !important;
         box-sizing: border-box !important;
         height: auto !important;
-        min-height: 54px !important;
+        min-height: 50px !important;
         overflow: visible !important;
       }
       /* Butoanele din tab bar: text mai mic, spaţiere corectă. */
