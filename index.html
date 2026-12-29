@@ -632,23 +632,40 @@
         background: rgba(198, 255, 44, 0.15);
         color: #c6ff2c;
       }
+      .fx-anatomy {
+        background: #2a2d35;
+        border-radius: 14px;
+        padding: 8px;
+      }
+      .fx-anatomy .contur {
+        fill: #d4c3a8;
+        stroke: #2a1f12;
+        stroke-width: 1.2;
+        pointer-events: none;
+      }
       .fx-anatomy .mu, .fx-musc-svg .muşchi {
-        fill: rgba(200, 210, 220, 0.35);
-        stroke: rgba(0, 0, 0, 0.4);
-        stroke-width: 0.7;
+        fill: #c8ac85;
+        stroke: #4a3520;
+        stroke-width: 1.1;
+        stroke-linejoin: round;
         transition: fill 0.25s, filter 0.25s;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
       }
+      /* Umbre subtile diferențiate per grupă pentru definiție */
+      .fx-anatomy .mu[data-g="piept"] { fill: #cdb089; }
+      .fx-anatomy .mu[data-g="umeri"] { fill: #bfa47d; }
+      .fx-anatomy .mu[data-g="biceps"] { fill: #c9ad84; }
+      .fx-anatomy .mu[data-g="triceps"] { fill: #c0a579; }
+      .fx-anatomy .mu[data-g="antebrat"] { fill: #c4a87f; }
+      .fx-anatomy .mu[data-g="abdomen"] { fill: #d1b58d; }
+      .fx-anatomy .mu[data-g="spate"] { fill: #bca079; }
+      .fx-anatomy .mu[data-g="fesieri"] { fill: #b89c74; }
+      .fx-anatomy .mu[data-g="picioare"] { fill: #c7ab82; }
       .fx-anatomy .mu.activ {
-        fill: #e63946;
-        filter: drop-shadow(0 0 4px rgba(230, 57, 70, 0.6));
-      }
-      .fx-anatomy .contur {
-        fill: rgba(240, 245, 250, 0.08);
-        stroke: rgba(255, 255, 255, 0.4);
-        stroke-width: 0.8;
-        pointer-events: none;
+        fill: #e63946 !important;
+        stroke: #8b1a24;
+        filter: drop-shadow(0 0 6px rgba(230, 57, 70, 0.8));
       }
       .fx-musc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
       .fx-musc-chip {
