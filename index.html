@@ -129,27 +129,34 @@
         box-shadow: inset 0 0 0 2px rgba(198, 255, 44, 0.5);
         border-radius: 999px;
       }
-      /* Widget data și oră — deasupra tab bar-ului, dreapta.
-         Poziționat jos ca să nu se suprapună cu header-ul FORȚĂ al app-ului. */
-      #forta-datetime {
+      /* Container compact pentru widget-uri — jos, lipit de tab bar,
+         ocupă minim de spațiu ca să nu acopere conținutul app-ului. */
+      #forta-widgets {
         position: fixed;
-        bottom: calc(64px + env(safe-area-inset-bottom) + 10px);
-        right: 10px;
-        color: rgba(255, 255, 255, 0.55);
-        font-size: 10px;
+        left: 0;
+        right: 0;
+        bottom: calc(50px + min(env(safe-area-inset-bottom), 14px) + 1px);
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        background: rgba(16, 17, 19, 0.85);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        z-index: 99;
         font-family: system-ui, -apple-system, sans-serif;
-        text-align: right;
-        line-height: 1.15;
-        z-index: 5000;
+        font-size: 10px;
         pointer-events: none;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-        background: rgba(16, 17, 19, 0.6);
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
-        padding: 4px 8px;
-        border-radius: 10px;
       }
-      #forta-datetime .ora { font-weight: 700; color: #c6ff2c; font-size: 13px; letter-spacing: 0.02em; }
+      #forta-widgets > * { pointer-events: auto; }
+      #forta-datetime {
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1;
+        white-space: nowrap;
+      }
+      #forta-datetime .ora { font-weight: 700; color: #c6ff2c; margin-right: 4px; }
       /* Cronometru antrenament — bară flotantă sus când e activ, SUB header-ul app-ului. */
       #forta-timer {
         position: fixed;
@@ -199,40 +206,29 @@
         letter-spacing: 0.02em;
       }
       #forta-timer button:active { opacity: 0.8; }
-      /* Buton prezență — deasupra tab bar-ului, stânga.
-         Poziționat jos ca să nu se suprapună cu header-ul FORȚĂ al app-ului. */
       #forta-prezenta {
-        position: fixed;
-        bottom: calc(64px + env(safe-area-inset-bottom) + 8px);
-        left: 10px;
-        top: auto;
         background: linear-gradient(135deg, #c6ff2c, #a3d920);
         color: #101113;
         border: none;
-        padding: 6px 12px 6px 9px;
-        border-radius: 20px;
+        padding: 2px 8px 2px 6px;
+        border-radius: 10px;
         font-family: system-ui, -apple-system, sans-serif;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         cursor: pointer;
-        z-index: 5000;
         display: flex;
         align-items: center;
-        gap: 5px;
-        box-shadow: 0 4px 14px rgba(198, 255, 44, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.15s, opacity 0.2s;
-        line-height: 1;
+        gap: 3px;
+        line-height: 1.4;
+        transition: transform 0.15s;
       }
       #forta-prezenta.done {
-        background: rgba(16, 17, 19, 0.65);
+        background: transparent;
         color: rgba(198, 255, 44, 0.9);
-        border: 1px solid rgba(198, 255, 44, 0.35);
-        box-shadow: none;
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
+        border: 1px solid rgba(198, 255, 44, 0.4);
       }
       #forta-prezenta:active { transform: scale(0.92); }
-      #forta-prezenta .ic { font-size: 13px; }
+      #forta-prezenta .ic { font-size: 11px; line-height: 1; }
       /* Overlay mesaj welcome. */
       #forta-salut {
         position: fixed;
@@ -323,11 +319,17 @@
       else document.addEventListener('DOMContentLoaded', fn);
     }
 
-    // Widget data + oră (colț dreapta sus).
+    // Widget data + oră (în container comun jos).
     __fortaReady(function () {
+      var cont = document.getElementById('forta-widgets');
+      if (!cont) {
+        cont = document.createElement('div');
+        cont.id = 'forta-widgets';
+        document.body.appendChild(cont);
+      }
       var w = document.createElement('div');
       w.id = 'forta-datetime';
-      document.body.appendChild(w);
+      cont.appendChild(w);
       var ZILE = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
       var LUNI = ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Noi', 'Dec'];
       function update() {
@@ -377,10 +379,17 @@
         } catch (e) { return null; }
       }
 
+      // Creez container-ul comun pentru widget-uri dacă nu există
+      var cont = document.getElementById('forta-widgets');
+      if (!cont) {
+        cont = document.createElement('div');
+        cont.id = 'forta-widgets';
+        document.body.appendChild(cont);
+      }
       var btn = document.createElement('button');
       btn.id = 'forta-prezenta';
       btn.type = 'button';
-      document.body.appendChild(btn);
+      cont.appendChild(btn);
 
       function render() {
         var data = citeste();
