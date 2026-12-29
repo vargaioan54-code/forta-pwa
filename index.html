@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>FORȚĂ</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+        background-color: #101113;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        background-color: #101113;
+      }
+    </style>
+  <meta name="theme-color" content="#101113">
+<meta name="description" content="Asistent personal de sală — plan, antrenament, progres.">
+<link rel="icon" href="/favicon.ico"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FORȚĂ">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    /* Fără pinch-zoom și fără double-tap-zoom — aplicația nu e o pagină web. */
+    html, body, #root { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+    /* Safari iOS mărește automat la focus pe input cu font < 16px; forțăm 16+. */
+    input, textarea, select { font-size: 16px; }
+  </style>
+  <script>
+    if ('serviceWorker' in navigator) {
+      var sePregăteşteReload = false;
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.tip === 'sw-activat' && !sePregăteşteReload) {
+          sePregăteşteReload = true;
+          location.reload();
+        }
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (sePregăteşteReload) return;
+        sePregăteşteReload = true;
+        location.reload();
+      });
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          // Verifică update-uri la fiecare revenire pe tab şi o dată pe minut.
+          var verifică = function () { reg.update().catch(function () {}); };
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') verifică();
+          });
+          setInterval(verifică, 60000);
+        }).catch(function () {});
+      });
+    }
+    // Blocăm gesturile de zoom chiar și acolo unde iOS ignoră user-scalable=no.
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+  </script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js" defer></script><script src="/_expo/static/js/web/__common-707e92e4465f3233966cdba5682058d8.js" defer></script><script src="/_expo/static/js/web/entry-6a02c5424da7dbcfa29c81d73aded213.js" defer></script>
+</body>
+</html>
