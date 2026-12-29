@@ -55,8 +55,9 @@
         --bar-height: 64px;
         --bar-bottom: 0px;
       }
-      /* Tab bar — construcție compactă stil Instagram. Înălțime totală mică
-         pentru a lăsa cât mai mult spațiu pentru conținut. */
+      /* Tab bar compact stil Instagram. iOS raportează ~34px pentru safe-area
+         (prea mult — apare ca spațiu gol enorm). Cap la min(safe-area, 14px)
+         = suficient pentru home indicator, zero spațiu gol excesiv. */
       [role="tablist"] {
         position: fixed !important;
         bottom: 0 !important;
@@ -66,8 +67,8 @@
         display: flex !important;
         justify-content: space-around !important;
         align-items: center !important;
-        height: calc(48px + env(safe-area-inset-bottom)) !important;
-        padding: 0 0 env(safe-area-inset-bottom) 0 !important;
+        height: calc(50px + min(env(safe-area-inset-bottom), 14px)) !important;
+        padding: 0 0 min(env(safe-area-inset-bottom), 14px) 0 !important;
         background: #101113 !important;
         border: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
