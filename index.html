@@ -309,8 +309,14 @@
     @keyframes ptr-spin{to{transform:translate(-50%,10px) rotate(360deg)}}
   </style>
   <script>
+    // Helper: rulează fn după ce document.body e disponibil
+    function __fortaReady(fn) {
+      if (document.body) fn();
+      else document.addEventListener('DOMContentLoaded', fn);
+    }
+
     // Widget data + oră (colț dreapta sus).
-    (function () {
+    __fortaReady(function () {
       var w = document.createElement('div');
       w.id = 'forta-datetime';
       document.body.appendChild(w);
@@ -325,10 +331,10 @@
       }
       update();
       setInterval(update, 15000);
-    })();
+    });
 
     // Buton prezență zilnică (colț stânga sus): click → welcome + salvare + streak zile.
-    (function () {
+    __fortaReady(function () {
       var LS = 'forta_prezenta';
 
       function aziStr() {
@@ -419,11 +425,11 @@
 
       render();
       setInterval(render, 300000); // re-check la fiecare 5 min (dacă trece miezul nopții)
-    })();
+    });
 
     // Cronometru antrenament: pornire automată la click pe "Începe antrenamentul" /
     // "Antrenament liber". Oprire manuală cu butonul din badge. Istoricul salvat local.
-    (function () {
+    __fortaReady(function () {
       var LS_SESIUNI = 'forta_sesiuni_antrenament';
       var LS_ACTIV = 'forta_timer_activ'; // persistă dacă user închide app-ul în timpul antrenamentului
       var startMs = null;
@@ -508,7 +514,7 @@
           el = el.parentElement;
         }
       }, true);
-    })();
+    });
   </script>
   <script>
     // Overlay calendar "zile de sală": click pe o zi din calendarul de Acasă →
