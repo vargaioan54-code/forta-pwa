@@ -7,6 +7,9 @@
     <title>FORȚĂ</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
+      :root {
+        color-scheme: dark;
+      }
       /* Pseudo-element fixed care acoperă GARANTAT tot viewport-ul (inclusiv zona
          bara Safari / safe-area), ca orice bandă "albă" să fie înlocuită cu culoarea app-ului. */
       html::before {
@@ -86,7 +89,12 @@
         padding-top: env(safe-area-inset-top);
       }
     </style>
+  <!-- color-scheme: dark forţează Safari iOS să afişeze chrome-ul (URL bar jos) în dark,
+       nu în alb. theme-color pentru ambele preferinţe. -->
+  <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101113">
+  <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#101113" media="(prefers-color-scheme: light)">
 <meta name="description" content="Asistent personal de sală — plan, antrenament, progres.">
 <link rel="icon" href="favicon.ico"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
