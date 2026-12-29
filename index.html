@@ -141,6 +141,23 @@
       /* Ascund mesajul Expo "Azi e zi de odihnă" implicit */
       [data-forta-hide-odihna] { display: none !important; }
       /* === PLANNER SĂPTĂMÂNAL (tab Plan) ========================= */
+      #forta-plan-wrap .plan-toggle {
+        display: flex; gap: 4px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px; padding: 4px;
+        margin: 0 10px 14px 10px;
+      }
+      #forta-plan-wrap .plan-toggle button {
+        flex: 1; background: transparent; border: none;
+        padding: 10px 12px; border-radius: 9px;
+        color: rgba(255, 255, 255, 0.55); font-weight: 600; font-size: 13px;
+        cursor: pointer; font-family: inherit;
+        transition: background 0.2s, color 0.2s;
+      }
+      #forta-plan-wrap .plan-toggle button.activ {
+        background: rgba(198, 255, 44, 0.15);
+        color: #c6ff2c;
+      }
       #forta-plan-wrap {
         position: fixed;
         top: calc(env(safe-area-inset-top) + 56px);
@@ -1243,10 +1260,60 @@
         return d === 0 ? 6 : d - 1; // 0=Luni, 6=Duminică
       }
 
-      function planCurent() {
-        try { return JSON.parse(localStorage.getItem('forta_plan_sapt') || '{}'); } catch (e) { return {}; }
+      // Stocare multi-săptămână: { 'YYYY-MM-DD': {Luni:{...}, ...} } indexat după data de Luni
+      var saptamanaSelectata = 'asta'; // 'asta' sau 'viitoare'
+
+      function cheieSaptamana(d) {
+        d = d || new Date();
+        var zi = d.getDay(); // 0=Duminică
+        var diff = zi === 0 ? 6 : zi - 1;
+        var luni = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
+        return luni.getFullYear() + '-' +
+               String(luni.getMonth() + 1).padStart(2, '0') + '-' +
+               String(luni.getDate()).padStart(2, '0');
       }
-      function salveazaPlan(p) { localStorage.setItem('forta_plan_sapt', JSON.stringify(p)); }
+
+      function cheieViitoare() {
+        var d = new Date();
+        d.setDate(d.getDate() + 7);
+        return cheieSaptamana(d);
+      }
+
+      function toatePlanurile() {
+        var p = {};
+        try { p = JSON.parse(localStorage.getItem('forta_planuri') || '{}'); } catch (e) {}
+        // Migrare: dacă există vechea cheie 'forta_plan_sapt', mut-o la săptămâna curentă
+        try {
+          var vechi = localStorage.getItem('forta_plan_sapt');
+          if (vechi) {
+            var vParsed = JSON.parse(vechi);
+            if (vParsed && Object.keys(vParsed).length) {
+              var ch = cheieSaptamana();
+              if (!p[ch]) p[ch] = vParsed;
+              localStorage.setItem('forta_planuri', JSON.stringify(p));
+            }
+            localStorage.removeItem('forta_plan_sapt');
+          }
+        } catch (e) {}
+        // Curăț planuri vechi (mai vechi de 2 săptămâni)
+        var limita = cheieSaptamana(new Date(Date.now() - 14 * 24 * 60 * 60 * 1000));
+        Object.keys(p).forEach(function (k) {
+          if (k < limita) delete p[k];
+        });
+        return p;
+      }
+
+      function planCurent() {
+        var p = toatePlanurile();
+        var ch = saptamanaSelectata === 'viitoare' ? cheieViitoare() : cheieSaptamana();
+        return p[ch] || {};
+      }
+      function salveazaPlan(data) {
+        var p = toatePlanurile();
+        var ch = saptamanaSelectata === 'viitoare' ? cheieViitoare() : cheieSaptamana();
+        p[ch] = data;
+        localStorage.setItem('forta_planuri', JSON.stringify(p));
+      }
 
       function esteLaPlan() { return /\/plan/i.test(location.pathname); }
 
@@ -1255,17 +1322,26 @@
         if (!w) return;
         var plan = planCurent();
         var azi = aziIndex();
-        var html = '<div class="plan-titlu">Planul săptămânii</div>' +
-                   '<div class="plan-sub">Apasă pe o zi ca să alegi planul pentru ea</div>';
+        var titluText = saptamanaSelectata === 'viitoare' ? 'Săptămâna viitoare' : 'Planul săptămânii';
+        var subText = saptamanaSelectata === 'viitoare'
+          ? 'Pregăteşte planul pentru săptămâna următoare'
+          : 'Apasă pe o zi ca să alegi planul pentru ea';
+        var html = '<div class="plan-titlu">' + titluText + '</div>' +
+                   '<div class="plan-sub">' + subText + '</div>' +
+                   '<div class="plan-toggle">' +
+                     '<button type="button" data-s="asta" class="' + (saptamanaSelectata === 'asta' ? 'activ' : '') + '">Asta</button>' +
+                     '<button type="button" data-s="viitoare" class="' + (saptamanaSelectata === 'viitoare' ? 'activ' : '') + '">Următoare</button>' +
+                   '</div>';
         ZILE_PLAN.forEach(function (zi, i) {
           var p = plan[zi];
           var ic, desc, cls = '';
           if (!p) { ic = '+'; desc = 'Fără plan — apasă pentru a adăuga'; }
           else if (p.tip === 'odihna') { ic = '🌙'; desc = 'Zi de odihnă'; cls = ' odihna'; }
-          else if (/^auto-/.test(p.tip)) { ic = '✨'; desc = p.exercitii.length + ' ex. — ' + p.tip.replace('auto-', ''); }
+          else if (/^auto-/.test(p.tip)) { ic = '💪'; desc = p.tip.replace('auto-', '').charAt(0).toUpperCase() + p.tip.replace('auto-', '').slice(1) + ' — ' + p.exercitii.length + ' ex.'; }
           else { ic = '🎯', desc = p.exercitii.length + ' exerciții alese manual'; }
-          var aziLbl = i === azi ? '<span class="azi-lbl">AZI</span>' : '';
-          html += '<div class="plan-zi' + (i === azi ? ' azi' : '') + cls + '" data-zi="' + zi + '">' +
+          // Afişează "AZI" doar pe săptămâna curentă
+          var aziLbl = (saptamanaSelectata === 'asta' && i === azi) ? '<span class="azi-lbl">AZI</span>' : '';
+          html += '<div class="plan-zi' + (saptamanaSelectata === 'asta' && i === azi ? ' azi' : '') + cls + '" data-zi="' + zi + '">' +
             '<div class="plan-zi-ic">' + ic + '</div>' +
             '<div class="plan-zi-txt">' +
               '<div class="plan-zi-n">' + zi + aziLbl + '</div>' +
@@ -1275,6 +1351,12 @@
           '</div>';
         });
         w.innerHTML = html;
+        w.querySelectorAll('.plan-toggle button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            saptamanaSelectata = this.getAttribute('data-s');
+            renderPlanner(); vib(8);
+          });
+        });
         w.querySelectorAll('.plan-zi').forEach(function (d) {
           d.addEventListener('click', function () {
             deschidePlanZi(this.getAttribute('data-zi'));
