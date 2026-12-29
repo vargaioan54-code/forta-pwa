@@ -10,17 +10,17 @@
       :root {
         color-scheme: dark;
       }
-      /* Pseudo-element fixed care acoperă GARANTAT tot viewport-ul (inclusiv zona
-         bara Safari / safe-area), ca orice bandă "albă" să fie înlocuită cu culoarea app-ului. */
-      html::before {
+      /* Pseudo-elemente pe html şi body — două straturi de siguranţă ca să nu scape
+         nici o bandă albă, oricât de agresiv s-ar comporta Safari iOS. */
+      html::before, body::before {
         content: '';
         position: fixed;
-        top: -100px;
-        left: -100px;
-        right: -100px;
-        bottom: -100px;
+        top: -500px;
+        left: -500px;
+        right: -500px;
+        bottom: -500px;
         background: #101113;
-        z-index: -1;
+        z-index: -9999;
         pointer-events: none;
       }
       html {
@@ -186,6 +186,21 @@
         }
         pullY = 0;
       }, { passive: true });
+    })();
+  </script>
+  <script>
+    // Nuclear fix: inject un div fixed care acoperă viewport-ul + 500px pe fiecare latură.
+    // Rulat imediat, înainte de orice bundle. Supravieţuieşte reload / re-render / etc.
+    (function () {
+      var bg = document.createElement('div');
+      bg.id = 'forta-bg-nuclear';
+      bg.style.cssText = 'position:fixed;top:-500px;left:-500px;right:-500px;bottom:-500px;background:#101113;z-index:-99999;pointer-events:none;';
+      (document.body || document.documentElement).appendChild(bg);
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!document.getElementById('forta-bg-nuclear')) {
+          document.body.insertBefore(bg, document.body.firstChild);
+        }
+      });
     })();
   </script>
   <script>
