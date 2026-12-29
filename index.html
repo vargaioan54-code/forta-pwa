@@ -55,6 +55,8 @@
         --bar-height: 64px;
         --bar-bottom: 0px;
       }
+      /* Tab bar — construcție compactă stil Instagram. Înălțime totală mică
+         pentru a lăsa cât mai mult spațiu pentru conținut. */
       [role="tablist"] {
         position: fixed !important;
         bottom: 0 !important;
@@ -64,12 +66,8 @@
         display: flex !important;
         justify-content: space-around !important;
         align-items: center !important;
-        /* Înălţime = aria cu butoane (var) + safe-area inset — fundalul dark continuă
-           automat în zona home indicator fără să rămână gol. Padding de jos împinge
-           conţinutul (butoanele) deasupra zonei de gesture iOS. */
-        height: calc(var(--bar-height) + env(safe-area-inset-bottom)) !important;
-        padding-bottom: env(safe-area-inset-bottom) !important;
-        /* SOLID dark — elimină banda albă care apărea prin semi-transparenţă */
+        height: calc(48px + env(safe-area-inset-bottom)) !important;
+        padding: 0 0 env(safe-area-inset-bottom) 0 !important;
         background: #101113 !important;
         border: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -109,13 +107,8 @@
       [role="tablist"] [role="tab"] {
         padding: 4px 0 !important;
       }
-      /* Ca pagina să nu intre sub pill — adaug padding-bottom pe containerul
-         principal al scroll-ului (primul descendent al #root după header). */
-      #root [data-testid="BottomTabBar"] ~ *,
-      #root > div > div > main,
-      #root > div > div > div {
-        padding-bottom: 80px;
-      }
+      /* NU mai adaug padding-bottom automat pe containere — strica layout-ul.
+         Dacă ultimul conținut e acoperit de bară, utilizatorul scrolează. */
       /* Primul child din #root e containerul principal Expo — adaug padding-top
          ca header-ul (FORȚĂ / salutul) să nu intre sub status bar. */
       #root > div:first-child {
@@ -168,9 +161,10 @@
         root.style.setProperty('--bar-bottom', b + 'px');
       }
 
-      // Restaurează la load.
-      var savedH = parseInt(localStorage.getItem(LS_HEIGHT) || '64', 10);
-      var savedB = parseInt(localStorage.getItem(LS_BOTTOM) || '0', 10);
+      // Resetez localStorage dacă user a salvat valori proaste anterior cu tuner-ul.
+      localStorage.removeItem(LS_HEIGHT);
+      localStorage.removeItem(LS_BOTTOM);
+      var savedH = 48, savedB = 0;
       apply(savedH, savedB);
 
       var panel = null;
