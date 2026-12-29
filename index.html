@@ -30,11 +30,37 @@
         background-color: #101113;
         overflow: hidden;
       }
-      /* Safe-area iOS: injectat pe elementele react-navigation (header + tab bar)
-         ca să nu intre sub notch / peste home indicator, păstrând layout-ul Expo intact. */
+      /* Safe-area iOS: padding pe header. */
+      /* Tab bar "pill plutitor" stil Threads/TikTok: desprins de margini,
+         rotunjit peste tot, blur în spate, umbră subtilă, deasupra home indicator. */
       [role="tablist"] {
-        padding-bottom: env(safe-area-inset-bottom) !important;
-        box-sizing: content-box !important;
+        position: absolute !important;
+        bottom: calc(env(safe-area-inset-bottom) + 10px) !important;
+        left: 14px !important;
+        right: 14px !important;
+        width: auto !important;
+        border-radius: 26px !important;
+        background: rgba(26, 28, 31, 0.82) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+        padding: 6px 4px !important;
+        box-sizing: border-box !important;
+        height: auto !important;
+        min-height: 58px !important;
+        overflow: visible !important;
+      }
+      /* Butoanele din tab bar: text mai mic, spaţiere corectă. */
+      [role="tablist"] [role="tab"] {
+        padding: 4px 0 !important;
+      }
+      /* Ca pagina să nu intre sub pill — adaug padding-bottom pe containerul
+         principal al scroll-ului (primul descendent al #root după header). */
+      #root [data-testid="BottomTabBar"] ~ *,
+      #root > div > div > main,
+      #root > div > div > div {
+        padding-bottom: 80px;
       }
       /* Primul child din #root e containerul principal Expo — adaug padding-top
          ca header-ul (FORȚĂ / salutul) să nu intre sub status bar. */
