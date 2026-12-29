@@ -603,20 +603,34 @@
       .fx-warmup-n { background: #c6ff2c; color: #101113; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
       .fx-warmup-t { flex: 1; font-size: 14px; }
       .fx-warmup-sec { color: rgba(198, 255, 44, 0.8); font-weight: 600; font-size: 12px; }
-      /* Model muşchi SVG — figura anatomică cu grupe click-abile (roşu când selectate) */
+      /* Figură anatomică — una singură pe toată lățimea, toggle între Față/Spate */
       .fx-anatomy-wrap {
-        display: flex; gap: 10px; justify-content: center;
-        padding: 10px 0;
+        display: flex; justify-content: center;
+        padding: 10px 0 5px 0;
       }
       .fx-anatomy {
-        width: 48%;
-        max-width: 180px;
+        width: 100%;
+        max-width: 320px;
         display: block;
       }
-      .fx-anatomy-lbl {
-        text-align: center; font-size: 11px;
-        color: rgba(255, 255, 255, 0.5);
-        margin-top: 6px; font-weight: 600;
+      .fx-anatomy-lbl { display: none; }
+      .fx-anat-toggle {
+        display: flex; gap: 4px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px; padding: 4px;
+        margin: 0 auto 8px auto;
+        max-width: 280px;
+      }
+      .fx-anat-toggle button {
+        flex: 1; background: transparent; border: none;
+        padding: 10px 12px; border-radius: 9px;
+        color: rgba(255, 255, 255, 0.55); font-weight: 600; font-size: 14px;
+        cursor: pointer; font-family: inherit;
+        transition: background 0.2s, color 0.2s;
+      }
+      .fx-anat-toggle button.activ {
+        background: rgba(198, 255, 44, 0.15);
+        color: #c6ff2c;
       }
       .fx-anatomy .mu, .fx-musc-svg .muşchi {
         fill: rgba(200, 210, 220, 0.35);
@@ -1514,11 +1528,13 @@
           '</svg>' + '<div class="fx-anatomy-lbl">Spate</div>';
         }
 
+        var vedereCurenta = 'fata';
         var html = '<div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px;text-align:center;">Apasă pe muşchii pe care vrei să-i lucrezi</div>' +
-          '<div class="fx-anatomy-wrap">' +
-            '<div style="flex:1;">' + svgFata() + '</div>' +
-            '<div style="flex:1;">' + svgSpate() + '</div>' +
+          '<div class="fx-anat-toggle">' +
+            '<button type="button" data-v="fata" class="activ">Față</button>' +
+            '<button type="button" data-v="spate">Spate</button>' +
           '</div>' +
+          '<div class="fx-anatomy-wrap" id="fx-anat-svg">' + svgFata() + '</div>' +
           '<div class="fx-musc-chips" id="fx-anat-sel"></div>' +
           '<div style="margin-top:14px;display:flex;gap:8px;">' +
             '<button type="button" class="fx-btn secondary" id="fx-anat-odihna">🌙 Odihnă</button>' +
@@ -1540,13 +1556,33 @@
           });
         }
 
-        m.el.querySelectorAll('.mu').forEach(function (p) {
-          p.addEventListener('click', function () {
-            var g = this.getAttribute('data-g');
-            if (activi.has(g)) activi.delete(g); else activi.add(g);
-            renderSel(); vib(8);
+        function bindMuschi() {
+          m.el.querySelectorAll('.mu').forEach(function (p) {
+            if (p.hasAttribute('data-bound')) return;
+            p.setAttribute('data-bound', '1');
+            p.addEventListener('click', function () {
+              var g = this.getAttribute('data-g');
+              if (activi.has(g)) activi.delete(g); else activi.add(g);
+              renderSel(); vib(8);
+            });
+          });
+        }
+
+        // Toggle Față / Spate
+        m.el.querySelectorAll('.fx-anat-toggle button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var v = this.getAttribute('data-v');
+            vedereCurenta = v;
+            m.el.querySelectorAll('.fx-anat-toggle button').forEach(function (x) { x.classList.remove('activ'); });
+            this.classList.add('activ');
+            m.el.querySelector('#fx-anat-svg').innerHTML = v === 'fata' ? svgFata() : svgSpate();
+            bindMuschi();
+            renderSel();
+            vib(6);
           });
         });
+
+        bindMuschi();
 
         m.el.querySelector('#fx-anat-odihna').addEventListener('click', function () {
           var p = planCurent();
