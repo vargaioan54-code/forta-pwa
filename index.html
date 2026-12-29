@@ -55,20 +55,20 @@
          rotunjit peste tot, blur în spate, umbră subtilă, deasupra home indicator. */
       [role="tablist"] {
         position: absolute !important;
-        bottom: calc(env(safe-area-inset-bottom) + 10px) !important;
-        left: 14px !important;
-        right: 14px !important;
+        bottom: max(env(safe-area-inset-bottom), 2px) !important;
+        left: 8px !important;
+        right: 8px !important;
         width: auto !important;
-        border-radius: 26px !important;
-        background: rgba(26, 28, 31, 0.82) !important;
+        border-radius: 22px !important;
+        background: rgba(26, 28, 31, 0.88) !important;
         -webkit-backdrop-filter: blur(22px) saturate(180%);
         backdrop-filter: blur(22px) saturate(180%);
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
-        padding: 6px 4px !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+        padding: 4px 2px !important;
         box-sizing: border-box !important;
         height: auto !important;
-        min-height: 58px !important;
+        min-height: 54px !important;
         overflow: visible !important;
       }
       /* Butoanele din tab bar: text mai mic, spaţiere corectă. */
