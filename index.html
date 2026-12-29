@@ -193,6 +193,79 @@
         letter-spacing: 0.02em;
       }
       #forta-timer button:active { opacity: 0.8; }
+      /* Buton prezență — colț stânga sus. */
+      #forta-prezenta {
+        position: fixed;
+        top: calc(env(safe-area-inset-top) + 6px);
+        left: 12px;
+        background: linear-gradient(135deg, #c6ff2c, #a3d920);
+        color: #101113;
+        border: none;
+        padding: 6px 12px 6px 9px;
+        border-radius: 20px;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        z-index: 5000;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 4px 14px rgba(198, 255, 44, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.15s, opacity 0.2s;
+        line-height: 1;
+      }
+      #forta-prezenta.done {
+        background: rgba(16, 17, 19, 0.65);
+        color: rgba(198, 255, 44, 0.9);
+        border: 1px solid rgba(198, 255, 44, 0.35);
+        box-shadow: none;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+      #forta-prezenta:active { transform: scale(0.92); }
+      #forta-prezenta .ic { font-size: 13px; }
+      /* Overlay mesaj welcome. */
+      #forta-salut {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      #forta-salut.show { opacity: 1; }
+      #forta-salut .box {
+        background: linear-gradient(135deg, #1a1c20, #101113);
+        border: 2px solid #c6ff2c;
+        border-radius: 24px;
+        padding: 28px 36px;
+        text-align: center;
+        color: white;
+        max-width: 85%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(198, 255, 44, 0.3);
+        transform: scale(0.75);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      #forta-salut.show .box { transform: scale(1); }
+      #forta-salut .emoji { font-size: 52px; margin-bottom: 10px; line-height: 1; }
+      #forta-salut .titlu { font-size: 22px; font-weight: 700; color: #c6ff2c; margin-bottom: 6px; line-height: 1.2; }
+      #forta-salut .sub { font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+      #forta-salut .extra {
+        font-size: 13px;
+        margin-top: 14px;
+        padding: 8px 14px;
+        background: rgba(198, 255, 44, 0.12);
+        border-radius: 12px;
+        color: #c6ff2c;
+        font-weight: 600;
+        display: inline-block;
+      }
       /* NU mai adaug padding-bottom automat pe containere — strica layout-ul.
          Dacă ultimul conținut e acoperit de bară, utilizatorul scrolează. */
       /* Primul child din #root e containerul principal Expo — adaug padding-top
@@ -252,6 +325,100 @@
       }
       update();
       setInterval(update, 15000);
+    })();
+
+    // Buton prezență zilnică (colț stânga sus): click → welcome + salvare + streak zile.
+    (function () {
+      var LS = 'forta_prezenta';
+
+      function aziStr() {
+        var n = new Date();
+        return n.getFullYear() + '-' +
+               String(n.getMonth() + 1).padStart(2, '0') + '-' +
+               String(n.getDate()).padStart(2, '0');
+      }
+      function citeste() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
+      function salveaza(o) { localStorage.setItem(LS, JSON.stringify(o)); }
+
+      function streak(data) {
+        var zile = data.zile || [];
+        if (!zile.length) return 0;
+        var count = 0;
+        var d = new Date();
+        for (var i = 0; i < 365; i++) {
+          var s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          if (zile.indexOf(s) !== -1) count++;
+          else if (i > 0) break; // dacă azi nu, oprim imediat
+          d.setDate(d.getDate() - 1);
+        }
+        return count;
+      }
+
+      function extrageNume() {
+        try {
+          var t = document.body.innerText || '';
+          var m = t.match(/Bun[aă]\s+ziua,?\s*([A-ZȘŢÂÎ][a-zșțâî]+)/) ||
+                  t.match(/Bine\s+ai\s+venit,?\s*([A-ZȘŢÂÎ][a-zșțâî]+)/);
+          return m ? m[1] : null;
+        } catch (e) { return null; }
+      }
+
+      var btn = document.createElement('button');
+      btn.id = 'forta-prezenta';
+      btn.type = 'button';
+      document.body.appendChild(btn);
+
+      function render() {
+        var data = citeste();
+        var zile = data.zile || [];
+        if (zile.indexOf(aziStr()) !== -1) {
+          btn.classList.add('done');
+          btn.innerHTML = '<span class="ic">✓</span><span>Prezent azi</span>';
+        } else {
+          btn.classList.remove('done');
+          btn.innerHTML = '<span class="ic">✓</span><span>Prezență</span>';
+        }
+      }
+
+      function arata(titlu, sub, extra, emoji) {
+        var el = document.createElement('div');
+        el.id = 'forta-salut';
+        el.innerHTML =
+          '<div class="box">' +
+          '<div class="emoji">' + (emoji || '👋') + '</div>' +
+          '<div class="titlu">' + titlu + '</div>' +
+          '<div class="sub">' + sub + '</div>' +
+          (extra ? '<div class="extra">' + extra + '</div>' : '') +
+          '</div>';
+        document.body.appendChild(el);
+        el.addEventListener('click', function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 400); });
+        setTimeout(function () { el.classList.add('show'); }, 10);
+        setTimeout(function () {
+          if (el.parentNode) { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 400); }
+        }, 3200);
+      }
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation(); e.preventDefault();
+        var data = citeste();
+        var zile = data.zile || [];
+        if (zile.indexOf(aziStr()) !== -1) {
+          arata('Deja marcat azi!', 'Ne vedem mâine', 'Ziua ' + streak(data) + ' consecutiv 🔥', '✨');
+          return;
+        }
+        zile.push(aziStr());
+        data.zile = zile;
+        salveaza(data);
+        render();
+        var nume = extrageNume();
+        var s = streak(data);
+        var extra = s > 1 ? 'Ziua ' + s + ' consecutiv 🔥' : 'Prima zi, să începem! 💪';
+        arata('Bun venit' + (nume ? ', ' + nume : '') + '!', 'Prezența confirmată', extra, '👋');
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      }, true);
+
+      render();
+      setInterval(render, 300000); // re-check la fiecare 5 min (dacă trece miezul nopții)
     })();
 
     // Cronometru antrenament: pornire automată la click pe "Începe antrenamentul" /
