@@ -842,13 +842,27 @@
       }
 
       // Detectez click pe butoanele care încep antrenamentul (text match)
+      // Înainte de start → arată warm-up-ul; cronometrul porneşte după ce user dă Start.
       document.addEventListener('click', function (e) {
         if (startMs) return; // deja activ
         var el = e.target;
         for (var i = 0; i < 5 && el; i++) {
           var txt = (el.textContent || '').toLowerCase();
           if (txt.length < 80 && /începe antrenament|antrenament liber|începe sesiune/i.test(txt)) {
-            setTimeout(start, 250);
+            setTimeout(function () {
+              if (typeof window.__fortaWarmup === 'function') {
+                window.__fortaWarmup({ prealabil: true, onStart: start });
+              } else {
+                start();
+              }
+            }, 300);
+            return;
+          }
+          // Detect click pe butoane de 'Set gata' / 'Terminat serie' → deschide pauza automat
+          if (txt.length < 60 && /set\s*gata|serie\s*gata|terminat\s*set|terminat\s*serie|pauz[ăa]/i.test(txt)) {
+            setTimeout(function () {
+              if (typeof window.__fortaPauza === 'function') window.__fortaPauza();
+            }, 250);
             return;
           }
           el = el.parentElement;
@@ -966,7 +980,8 @@
       }
 
       // ======= 3. WARM-UP ==============================================
-      function deschideWarmup() {
+      function deschideWarmup(opts) {
+        opts = opts || {};
         var ex = [
           { n: 'Jumping jacks', s: 30 },
           { n: 'Rotații umeri (înainte + înapoi)', s: 20 },
@@ -985,11 +1000,32 @@
           '</div>';
         }).join('');
         var total = ex.reduce(function (a, b) { return a + b.s; }, 0);
-        creeazaModal('🔥', 'Warm-up',
-          '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">Înainte de antrenament. Total: ~' + Math.round(total / 60) + ' min</div>' +
-          html
+        var intro = opts.prealabil
+          ? 'Încălzeşte-te înainte de antrenament. Total: ~' + Math.round(total / 60) + ' min'
+          : 'Înainte de antrenament. Total: ~' + Math.round(total / 60) + ' min';
+        var footer = opts.prealabil
+          ? '<button class="fx-btn secondary" id="fx-wu-skip" type="button">Sari peste</button>' +
+            '<button class="fx-btn" id="fx-wu-start" type="button">💪 Start antrenament</button>'
+          : null;
+        var m = creeazaModal('🔥', 'Warm-up',
+          '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px;">' + intro + '</div>' + html,
+          footer
         );
+        if (opts.prealabil) {
+          var apelat = false;
+          function finalizeaza() {
+            if (apelat) return; apelat = true;
+            m.inchide();
+            if (typeof opts.onStart === 'function') setTimeout(opts.onStart, 220);
+          }
+          m.el.querySelector('#fx-wu-skip').addEventListener('click', finalizeaza);
+          m.el.querySelector('#fx-wu-start').addEventListener('click', function () {
+            vib([20, 40, 20]); finalizeaza();
+          });
+        }
       }
+      window.__fortaWarmup = deschideWarmup;
+      window.__fortaPauza = deschidePauza;
 
       // ======= 4. PAUZĂ ================================================
       function deschidePauza() {
