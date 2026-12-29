@@ -7,22 +7,31 @@
     <title>FORȚĂ</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      /* These styles make the body full-height */
+      /* Înălţime reală pe mobile: 100dvh respectă bara Safari dinamică şi
+         safe-area. Fallback la 100vh pentru browser mai vechi. */
       html,
       body {
-        height: 100%;
+        height: 100vh;
+        height: 100dvh;
         background-color: #101113;
-      }
-      /* These styles disable body scrolling if you are using <ScrollView> */
-      body {
         overflow: hidden;
       }
-      /* These styles make the root element full-height */
+      /* Pe ecrane largi (tablete/desktop) ţinem aplicaţia la lăţime de
+         telefon şi o centrăm; pe telefon ocupă tot ecranul. */
       #root {
         display: flex;
-        height: 100%;
+        flex-direction: column;
+        width: 100%;
+        max-width: 480px;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0 auto;
         flex: 1;
         background-color: #101113;
+        overflow: hidden;
+        /* Safari iOS lasă bara jos (home indicator): umplem cu culoarea app-ului. */
+        padding-bottom: env(safe-area-inset-bottom);
+        box-sizing: border-box;
       }
     </style>
   <meta name="theme-color" content="#101113">
