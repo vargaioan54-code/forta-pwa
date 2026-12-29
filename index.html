@@ -108,6 +108,27 @@
       [role="tablist"] [role="tab"] {
         padding: 4px 0 !important;
       }
+      /* Marcaj zi de sală selectată în calendar (overlay). */
+      .forta-zi-sala {
+        position: relative;
+      }
+      .forta-zi-sala::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -4px;
+        width: 20px;
+        height: 3px;
+        background: #c6ff2c;
+        border-radius: 2px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        box-shadow: 0 0 6px rgba(198, 255, 44, 0.6);
+      }
+      .forta-zi-sala-ring {
+        box-shadow: inset 0 0 0 2px rgba(198, 255, 44, 0.5);
+        border-radius: 999px;
+      }
       /* NU mai adaug padding-bottom automat pe containere — strica layout-ul.
          Dacă ultimul conținut e acoperit de bară, utilizatorul scrolează. */
       /* Primul child din #root e containerul principal Expo — adaug padding-top
@@ -150,6 +171,92 @@
     #ptr-spinner.spinning{animation:ptr-spin .8s linear infinite}
     @keyframes ptr-spin{to{transform:translate(-50%,10px) rotate(360deg)}}
   </style>
+  <script>
+    // Overlay calendar "zile de sală": click pe o zi din calendarul de Acasă →
+    // marchează cu accent verde și salvează în localStorage ca ziua săptămânii.
+    // Funcţionează ca overlay peste build-ul Expo, zero dependţă de componenta internă.
+    (function () {
+      var LS_KEY = 'forta_zile_sala';
+      var LITERE = ['D', 'L', 'M', 'M', 'J', 'V', 'S']; // Date.getDay(): 0=Duminică, 1=Luni, ...
+
+      function citeste() {
+        try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function salveaza(arr) {
+        localStorage.setItem(LS_KEY, JSON.stringify(arr));
+      }
+
+      function esteCalendar(parent) {
+        // Caut un părinte cu exact 7 copii care conţin literă + număr (zilele)
+        var kids = parent.children;
+        if (!kids || kids.length !== 7) return null;
+        var zile = [];
+        for (var i = 0; i < 7; i++) {
+          var txt = (kids[i].textContent || '').trim().replace(/\s+/g, '');
+          // Trebuie să înceapă cu L/M/J/V/S/D urmat de cifre
+          var m = txt.match(/^([LMJVSD])(\d+)/);
+          if (!m) return null;
+          zile.push({ el: kids[i], litera: m[1], ziua: parseInt(m[2], 10) });
+        }
+        // Verific că pattern-ul literelor e corect: LMMJVSD sau DLMMJVS
+        var sir = zile.map(function (z) { return z.litera; }).join('');
+        if (sir !== 'LMMJVSD' && sir !== 'DLMMJVS') return null;
+        return { pornire: sir === 'LMMJVSD' ? 1 : 0, zile: zile };
+      }
+
+      function aplicaMarcaje(parent) {
+        var cal = esteCalendar(parent);
+        if (!cal) return false;
+        var selectate = citeste();
+        cal.zile.forEach(function (z, idx) {
+          // Calculez ziua săptămânii pentru acest index (0=Duminică, 1=Luni ...)
+          var ziuaSapt = (cal.pornire + idx) % 7;
+          z.el.setAttribute('data-forta-zi', ziuaSapt);
+          if (!z.el.hasAttribute('data-forta-bound')) {
+            z.el.setAttribute('data-forta-bound', '1');
+            z.el.style.cursor = 'pointer';
+            z.el.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var sel = citeste();
+              var i = sel.indexOf(ziuaSapt);
+              if (i === -1) sel.push(ziuaSapt);
+              else sel.splice(i, 1);
+              salveaza(sel);
+              // Re-apply vizual pe tot calendarul
+              aplicaMarcaje(parent);
+              // Mic feedback tactil
+              if (navigator.vibrate) navigator.vibrate(15);
+            }, true);
+          }
+          // Vizual: marchez zilele selectate
+          if (selectate.indexOf(ziuaSapt) !== -1) {
+            z.el.classList.add('forta-zi-sala');
+          } else {
+            z.el.classList.remove('forta-zi-sala');
+          }
+        });
+        return true;
+      }
+
+      function cauta() {
+        // Caut în tot DOM-ul elemente care au fix 7 copii-zi
+        var toate = document.querySelectorAll('div');
+        for (var i = 0; i < toate.length; i++) {
+          if (aplicaMarcaje(toate[i])) break; // găsit, aplicat
+        }
+      }
+
+      // Observ DOM-ul pentru schimbări (navigare între pagini)
+      var observer = new MutationObserver(function () {
+        clearTimeout(window.__fortaObsT);
+        window.__fortaObsT = setTimeout(cauta, 150);
+      });
+      observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
+      setTimeout(cauta, 500);
+      setTimeout(cauta, 1500);
+      setTimeout(cauta, 3000);
+    })();
+  </script>
   <script>
     // Bar tuner: long-press 700ms pe tab bar → sliders live, save în localStorage.
     (function () {
