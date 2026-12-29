@@ -103,13 +103,30 @@
         sp.style.opacity = Math.min(p, 1);
         sp.style.transform = 'translate(-50%,' + (Math.min(pullY * 0.5, 60) - 60) + 'px) rotate(' + (p * 270) + 'deg)';
       }, { passive: true });
+      async function refreshDinGitHub() {
+        try {
+          // 1. Şterg toate cache-urile SW (servite de forta-v1/v2/v3...)
+          if ('caches' in window) {
+            var chei = await caches.keys();
+            await Promise.all(chei.map(function (c) { return caches.delete(c); }));
+          }
+          // 2. Dezinregistrez SW-ul curent ca să nu mai intercepteze nimic
+          if ('serviceWorker' in navigator) {
+            var regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (r) { return r.unregister(); }));
+          }
+        } catch (_) {}
+        // 3. Reload cu query-string unic → bypass HTTP cache browser
+        var base = location.pathname;
+        location.replace(base + '?v=' + Date.now());
+      }
       document.addEventListener('touchend', function () {
         if (!pulling) return;
         pulling = false;
         if (pullY > PRAG) {
           sp.classList.add('spinning');
           sp.style.opacity = 1;
-          setTimeout(function () { location.reload(); }, 150);
+          setTimeout(refreshDinGitHub, 150);
         } else {
           sp.style.opacity = 0;
           sp.style.transform = 'translate(-50%,-60px) rotate(0deg)';
