@@ -42,6 +42,14 @@
         background-color: #101113;
         overflow: hidden;
       }
+      /* FIX CRITIC: Expo Web / react-native-web rendereză wrapper-ul principal
+         cu backgroundColor hardcoded rgb(242,242,242) = aproape alb. Suprascriu
+         toate div-urile root-ale lui ca să fie dark. */
+      #root > div,
+      #root > div > div,
+      #root > div > div > div {
+        background-color: #101113 !important;
+      }
       /* Safe-area iOS: padding pe header. */
       /* Tab bar "pill plutitor" stil Threads/TikTok: desprins de margini,
          rotunjit peste tot, blur în spate, umbră subtilă, deasupra home indicator. */
