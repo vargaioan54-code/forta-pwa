@@ -52,6 +52,68 @@
     /* Safari iOS mărește automat la focus pe input cu font < 16px; forțăm 16+. */
     input, textarea, select { font-size: 16px; }
   </style>
+  <style id="pull-to-refresh">
+    #ptr-spinner{
+      position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;
+      transform:translate(-50%,-60px) rotate(0deg);
+      width:36px;height:36px;border-radius:50%;
+      background:#1a1c1f;border:2px solid #c6ff2c;
+      display:flex;align-items:center;justify-content:center;
+      color:#c6ff2c;font-size:18px;
+      opacity:0;transition:opacity .15s,transform .15s;
+      pointer-events:none;z-index:9999;
+    }
+    #ptr-spinner.spinning{animation:ptr-spin .8s linear infinite}
+    @keyframes ptr-spin{to{transform:translate(-50%,10px) rotate(360deg)}}
+  </style>
+  <script>
+    // Pull-to-refresh: tragi în jos de sus, dai drumul → reload.
+    (function () {
+      var sp;
+      function creazăSpinner() {
+        if (sp) return sp;
+        sp = document.createElement('div');
+        sp.id = 'ptr-spinner';
+        sp.textContent = '↻';
+        document.body.appendChild(sp);
+        return sp;
+      }
+      var startY = 0, pulling = false, pullY = 0, PRAG = 80;
+      document.addEventListener('touchstart', function (e) {
+        // Doar dacă e deja scrol la vârf
+        if (window.scrollY > 0) return;
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.scrollTop && el.scrollTop > 0) return;
+          el = el.parentElement;
+        }
+        startY = e.touches[0].clientY;
+        pulling = true;
+        creazăSpinner();
+      }, { passive: true });
+      document.addEventListener('touchmove', function (e) {
+        if (!pulling) return;
+        pullY = e.touches[0].clientY - startY;
+        if (pullY <= 0) { sp.style.opacity = 0; return; }
+        var p = Math.min(pullY / PRAG, 1.2);
+        sp.style.opacity = Math.min(p, 1);
+        sp.style.transform = 'translate(-50%,' + (Math.min(pullY * 0.5, 60) - 60) + 'px) rotate(' + (p * 270) + 'deg)';
+      }, { passive: true });
+      document.addEventListener('touchend', function () {
+        if (!pulling) return;
+        pulling = false;
+        if (pullY > PRAG) {
+          sp.classList.add('spinning');
+          sp.style.opacity = 1;
+          setTimeout(function () { location.reload(); }, 150);
+        } else {
+          sp.style.opacity = 0;
+          sp.style.transform = 'translate(-50%,-60px) rotate(0deg)';
+        }
+        pullY = 0;
+      }, { passive: true });
+    })();
+  </script>
   <script>
     // Shim pentru GitHub Pages sub-path: Expo Router crede că e la root,
     // dar URL-ul real are prefixul /forta-pwa. Patchăm history.pushState/
