@@ -57,27 +57,27 @@
       }
       [role="tablist"] {
         position: fixed !important;
-        bottom: var(--bar-bottom) !important;
+        bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
         display: flex !important;
         justify-content: space-around !important;
         align-items: center !important;
-        height: var(--bar-height) !important;
+        /* Înălţime = aria cu butoane (var) + safe-area inset — fundalul dark continuă
+           automat în zona home indicator fără să rămână gol. Padding de jos împinge
+           conţinutul (butoanele) deasupra zonei de gesture iOS. */
+        height: calc(var(--bar-height) + env(safe-area-inset-bottom)) !important;
         padding-bottom: env(safe-area-inset-bottom) !important;
-        background: rgba(10, 10, 20, 0.35) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(160%);
-        backdrop-filter: blur(20px) saturate(160%);
+        /* SOLID dark — elimină banda albă care apărea prin semi-transparenţă */
+        background: #101113 !important;
         border: none !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         z-index: 100 !important;
-        box-sizing: content-box !important;
+        box-sizing: border-box !important;
         overflow: visible !important;
-        will-change: transform;
-        contain: paint layout;
       }
       /* Panel de ajustare bară — apare la long-press pe bară. */
       #bar-tuner {
