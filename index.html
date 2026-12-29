@@ -10,35 +10,26 @@
       :root {
         color-scheme: dark;
       }
-      /* Pseudo-elemente pe html şi body — două straturi de siguranţă ca să nu scape
-         nici o bandă albă, oricât de agresiv s-ar comporta Safari iOS. */
-      html::before, body::before {
-        content: '';
-        position: fixed;
-        top: -500px;
-        left: -500px;
-        right: -500px;
-        bottom: -500px;
-        background: #101113;
-        z-index: -9999;
-        pointer-events: none;
-      }
-      html {
+      /* Browser tab mode (default): 100dvh = dynamic viewport care urmăreşte
+         bara URL Safari — nu lasă bandă albă dedesubt când bara apare/dispare. */
+      html, body {
         margin: 0;
         width: 100%;
         height: 100%;
+        height: 100dvh;
         background-color: #101113;
-        overflow: hidden;
         overscroll-behavior: none;
       }
       body {
-        margin: 0;
-        width: 100%;
-        height: 100vh;
-        height: 100svh;
-        background-color: #101113;
         overflow: hidden;
-        overscroll-behavior: none;
+      }
+      /* PWA standalone (Add to Home Screen): 100vh explicit aşa cum recomandă
+         livingsparks10/ios-pwa-status-bar-gap — iOS creşte app-ul la fullscreen
+         în 400-900ms după load, niciun gap. */
+      @media (display-mode: standalone), (display-mode: fullscreen) {
+        html, body {
+          height: 100vh;
+        }
       }
       #root {
         display: flex;
@@ -186,21 +177,6 @@
         }
         pullY = 0;
       }, { passive: true });
-    })();
-  </script>
-  <script>
-    // Nuclear fix: inject un div fixed care acoperă viewport-ul + 500px pe fiecare latură.
-    // Rulat imediat, înainte de orice bundle. Supravieţuieşte reload / re-render / etc.
-    (function () {
-      var bg = document.createElement('div');
-      bg.id = 'forta-bg-nuclear';
-      bg.style.cssText = 'position:fixed;top:-500px;left:-500px;right:-500px;bottom:-500px;background:#101113;z-index:-99999;pointer-events:none;';
-      (document.body || document.documentElement).appendChild(bg);
-      document.addEventListener('DOMContentLoaded', function () {
-        if (!document.getElementById('forta-bg-nuclear')) {
-          document.body.insertBefore(bg, document.body.firstChild);
-        }
-      });
     })();
   </script>
   <script>
